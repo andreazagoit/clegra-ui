@@ -56,7 +56,7 @@ draws the chrome around your page: render only the page there ([docs/guide.md](d
 
 **An app's own website.** `SiteShell` frames it on its own in a tab: the app's inner bar as a left sidebar with the
 app's tile and name at its top; beside it the content's own header (the page's name, global actions, the person's menu
-`SiteAccountMenu`) over the page; under 768 the header's ☰ opens the sidebar as a drawer
+`SiteAccountMenu`; on a record its trail, «Invoices › Invoice 2026-041») over the page, in one of two widths (`full`, `contained`) with an optional `aside`; under 768 the header's ☰ opens the sidebar as a drawer
 ([docs/guide.md](docs/guide.md#an-apps-own-website-siteshell)).
 
 **Fonts.** The package ships Clegra's type: Inter and Geist Mono (variable woff2, latin, SIL Open Font License, in

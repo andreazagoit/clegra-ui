@@ -4,6 +4,21 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.18 (2026-11-30)
+
+- **`SiteShell`'s title can be a record's trail** (owner, 2026-11-30): `title` is a `SiteTitle`, a string or
+  `{ trail: SiteCrumb[]; label }` («Price lists › Spring list», each step but the last a link back, the last
+  `aria-current="page"`; on a phone «‹ Price lists» and the record's name, which truncates). A page needs no
+  breadcrumb or back button of its own.
+- **The page's layout, two independent options**: `width` `"full"` (the default: the whole width with the gutter) or
+  `"contained"` (a centred column, `--shell-column`); `aside` (`SiteAside`: `{ content, label, side?: "start" | "end" }`),
+  a secondary column beside the main content in either width (`--shell-aside`, 320, new token), sticky under the bar,
+  stacked on a phone (`start` above, `end` under). `fill` makes the page the content's height (its own part scrolls
+  inside, a list's table). The page now carries the gutter itself (`data-site-page`, `data-site-width`,
+  `data-site-page-main`, `data-site-aside`).
+- **`pageBar`**: the page's own bar (search, filters, actions), sticky atop the page over the whole width
+  (`data-site-bar`).
+
 ## 0.1.0-next.17 (2026-11-30)
 
 - **Breaking: `SiteShell` drops the navbar across the top; the content has its own header** (owner, 2026-11-30). The

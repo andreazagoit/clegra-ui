@@ -37,7 +37,7 @@
  */
 export { NavBar, NavLink, NavSections, SectionsPill } from "./nav"
 export { PageHeading, ShellPage } from "./page"
-export { SiteAccountMenu, SiteShell, type SiteAccountItem, type SiteBrand } from "./site"
+export { SiteAccountMenu, SiteShell, type SiteAccountItem, type SiteAside, type SiteBrand, type SiteCrumb, type SiteTitle } from "./site"
 export { APP_ICON_MASK, AppIconImage, type AppIconImageSource } from "./app-icon"
 export { CountBadge } from "./badge"
 export { Keys } from "./keys"

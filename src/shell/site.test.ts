@@ -110,4 +110,43 @@ describe("SiteShell: an app's website with its sidebar", () => {
     assert.match(page("green"), /data-site-shell="" data-app-accent="green"/)
     assert.doesNotMatch(page(), /data-app-accent/)
   })
+
+  const bare = (props: Record<string, unknown>) =>
+    renderToStaticMarkup(h(SiteShell, { brand: { name: "Invoices" }, title: "Invoices", label: "Invoices sections", sections: [], menuLabel: "Open menu", closeLabel: "Close", children: h("p", { "data-probe-page": "" }, "Page"), ...props }))
+
+  test("a record's trail in the header: the steps before it are links back, the record is the current page", () => {
+    const html = bare({ title: { label: "Breadcrumb", trail: [{ label: "Price lists", href: "/price-lists" }, { label: "Spring list" }] } })
+    const header = html.match(/<header[^>]*data-site-header=""[\s\S]*?<\/header>/)?.[0] ?? ""
+    assert.match(header, /<nav aria-label="Breadcrumb" data-site-title=""/)
+    assert.match(header, /<a href="\/price-lists" data-site-crumb=""[^>]*>[\s\S]*?Price lists<\/a>/)
+    assert.match(header, /<span aria-current="page"[^>]*>Spring list<\/span>/)
+    assert.ok(header.indexOf("Price lists") < header.indexOf("Spring list"), "the section comes before the record")
+  })
+
+  test("the page's width: full by default, contained on demand; the bar over the whole width, before the page", () => {
+    const full = bare({ pageBar: h("div", { "data-probe-bar": "" }) })
+    assert.match(full, /data-site-page=""[^>]*data-site-width="full"/)
+    assert.doesNotMatch(full.match(/<div[^>]*data-site-page=""[^>]*>/)?.[0] ?? "", /max-w-/)
+    assert.ok(full.indexOf("data-site-bar") < full.indexOf("data-site-page="), "the bar comes before the page")
+    assert.match(full, /data-site-bar="" class="sticky top-0/)
+    const contained = bare({ width: "contained" })
+    assert.match(contained.match(/<div[^>]*data-site-page=""[^>]*>/)?.[0] ?? "", /data-site-width="contained"[^>]*max-w-\[calc\(var\(--shell-column\)/)
+    assert.doesNotMatch(contained, /data-site-bar/)
+  })
+
+  test("an aside beside the main content, in either width: after it at the end, before it at the start", () => {
+    const end = bare({ aside: { label: "Summary", content: h("p", { "data-probe-aside": "" }, "Totals") } })
+    assert.match(end, /<aside aria-label="Summary" data-site-aside="end"/)
+    assert.ok(end.indexOf("data-site-page-main") < end.indexOf('data-site-aside="end"'), "the aside follows the main content")
+    const start = bare({ width: "contained", aside: { label: "Settings", side: "start", content: h("p", null, "Menu") } })
+    assert.match(start, /<aside aria-label="Settings" data-site-aside="start"/)
+    assert.ok(start.indexOf('data-site-aside="start"') < start.indexOf("data-site-page-main"), "a start aside comes first")
+    assert.match(start, /data-site-width="contained"/)
+    assert.doesNotMatch(bare({}), /data-site-aside/)
+  })
+
+  test("fill: the page is the content's height, its own part scrolling inside", () => {
+    assert.match(bare({ fill: true }).match(/<div[^>]*data-site-page=""[^>]*>/)?.[0] ?? "", /min-h-0/)
+    assert.doesNotMatch(bare({}).match(/<div[^>]*data-site-page=""[^>]*>/)?.[0] ?? "", /min-h-0/)
+  })
 })

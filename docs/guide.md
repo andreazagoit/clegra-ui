@@ -198,8 +198,23 @@ the app's tile and name (the 56 band), then its sections (the open one marked), 
 at the bottom. On the right the **content**, on `bg-background`: its own **header** (56 high, 48 on a phone) with the
 open page's name (`title`, which the app gives for every page) on the left and, on the right, the site's global
 `actions` and the person's menu (`account`, a `SiteAccountMenu`); under it the page, the only part that scrolls (the
-sidebar and the header stay put). Put the page's own bar (its search, filters and primary action) at the top of the
-page, under the header. Under 768 the sidebar opens as a drawer from the left (the brand and a ✕ atop the same
+sidebar and the header stay put). On a record the title is its **trail** (`{ trail, label }`: «Invoices › Invoice
+2026-041», every step but the last a link back; on a phone «‹ Invoices» and the record's name, which truncates), so the
+page needs no breadcrumb and no back button of its own. The page's own bar (its search, filters and primary action)
+is `pageBar`: at the top of the page, sticky, over the whole width.
+
+**The page's layout** is two independent options:
+
+- `width`: `full` (the default: the whole width with the gutter on both sides; lists, and records that hold tables)
+  or `contained` (a centred readable column, `--shell-column`, 960: forms, settings, a password page, text). Nothing
+  else: the page does not add its own max width.
+- `aside`: optional, in either width, a secondary column beside the main content (`--shell-aside`, 320): a record's
+  summary (its details, totals, status) beside its lines, or a settings page's own menu. `side: "end"` (the default,
+  on the right) or `"start"`; it stays in view while the page scrolls (sticky under the bar). On a phone it stacks:
+  `start` above the main content, `end` under it.
+
+`fill` makes the page exactly the content's height, for a page whose own part scrolls inside it (a list's table in its
+box); without it the page grows and scrolls. Under 768 the sidebar opens as a drawer from the left (the brand and a ✕ atop the same
 entries; a pick, Esc or a click outside closes it; focus stays inside while it is open) and the header shows ☰, the
 page's name and the person's face. The switch is CSS only, so the first HTML never flashes. Inside Clegra, Clegra
 draws the app's name, the rail and the inner bar: render only the page there, without `SiteShell`.
@@ -241,8 +256,9 @@ export function SiteFrame({ title, children }: { title: string; children: React.
       }
       menuLabel="Open menu"
       closeLabel="Close"
+      width="full"                                     // or "contained"; aside={{ label, content, side? }} beside it
     >
-      <div className="px-(--shell-gutter) py-8">{children}</div>
+      {children}
     </SiteShell>
   )
 }
@@ -250,10 +266,14 @@ export function SiteFrame({ title, children }: { title: string; children: React.
 
 - Props: `link?` (`ShellLinkComponent`), `accent?` (`AppAccentName`: the whole site, the drawer included, takes it),
   `brand` (`SiteBrand`: `{ name, href?, icon?: ShellIcon, image?: AppIconImageSource }`; `icon` is drawn in a 28 tile on
-  the accent, `image` masked by `AppIconImage`), `title` (the open page's name, in the content's header), `label` (the `aside`'s and its `nav`'s name), `sections`
+  the accent, `image` masked by `AppIconImage`), `title` (the open page's name or its trail, in the content's header), `label` (the `aside`'s and its `nav`'s name), `sections`
   (`NavSection[]`), `footer?` (`NavItem[]`), `footerExtra?` (under the footer: a version line), `actions?` (the
   header's right, before the person), `account?` (the header's right end), `menuLabel` (the ☰), `closeLabel` (the
-  drawer's ✕), `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page; put a `ShellPage` in it).
+  drawer's ✕), `pageBar?` (the page's own bar, sticky atop the page), `width?` (`"full"` | `"contained"`, default
+  `"full"`), `aside?` (`SiteAside`: `{ content, label, side?: "start" | "end" }`), `fill?` (the page is the content's
+  height), `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page's main content).
+- `title` is a `SiteTitle`: a string, or `{ trail: SiteCrumb[]; label }` with `SiteCrumb` `{ label, href? }` (`label`
+  names the breadcrumb for screen readers, «Breadcrumb»).
 - `SiteAccountMenu`: `{ name, detail?, image?, label, items: SiteAccountItem[] }`. The trigger is the person's face
   (the image, else the initials) and, from 768 up, their name; `label` is its accessible name. The menu shows `name`
   and `detail` (the email), then the items: `{ id, label, icon, href? | onSelect?, separated?, destructive?, testId? }`

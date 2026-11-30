@@ -419,6 +419,7 @@
   --shell-sidebar-pad: 0.5rem; /* 8: its rows from its sides */
   --shell-sidebar-row: 2.125rem; /* 34: a nav row */
   --shell-column: 60rem; /* 960: contained */
+  --shell-aside: 20rem; /* 320: a page's aside beside its main content (SiteShell's aside) */
   --shell-gutter: 1.5rem; /* 24 (16 on a phone): the page's side inset, the same for the floating header's pills and the content under them */
   --shell-header: 4rem; /* 64: the floating header's zone, every layout's top padding */
   --shell-pill: 2.5rem; /* 40: a header pill (44 on a phone) */

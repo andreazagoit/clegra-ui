@@ -39,14 +39,16 @@ const sections: NavSection[] = [
   },
 ]
 
-function Site() {
+function Site({ record = false }: { record?: boolean }) {
   return (
     // Out of the preview's padding: the site is the whole window.
     <div className="fixed inset-0">
       <SiteShell
         accent="green"
         brand={{ name: "Invoices", icon: ReceiptIcon, href: "#home" }}
-        title="Invoices"
+        title={record ? { label: "Breadcrumb", trail: [{ label: "Invoices", href: "#invoices" }, { label: "Invoice 2026-041" }] } : "Invoices"}
+        width={record ? "full" : "contained"}
+        aside={record ? { label: "Summary", content: <Card><CardHeader><CardTitle>Total</CardTitle><CardDescription>120,00 € · sent, not yet paid</CardDescription></CardHeader></Card> } : undefined}
         label="Invoices sections"
         sections={sections}
         footer={[{ id: "settings", label: "Settings", href: "#settings", icon: SettingsIcon }]}
@@ -69,8 +71,7 @@ function Site() {
         menuLabel="Open menu"
         closeLabel="Close"
       >
-        <div className="px-(--shell-gutter) py-8">
-          <ShellPage title="Invoices" description="Every invoice issued this year, newest first." actions={<Button>New invoice</Button>}>
+        <ShellPage title={record ? "Invoice 2026-041" : "Invoices"} description="Every invoice issued this year, newest first." actions={<Button>New invoice</Button>}>
             <div className="grid gap-4 @[680px]:grid-cols-2">
               {["2026-041", "2026-040", "2026-039", "2026-038"].map((n) => (
                 <Card key={n}>
@@ -82,8 +83,7 @@ function Site() {
                 </Card>
               ))}
             </div>
-          </ShellPage>
-        </div>
+        </ShellPage>
       </SiteShell>
     </div>
   )
@@ -111,4 +111,10 @@ export const Phone: StoryObj = {
 export const PhoneDark: StoryObj = {
   globals: { theme: "dark", viewport: { value: "mobile2", isRotated: false } },
   render: () => <Site />,
+}
+
+/** A record: its trail in the header («Invoices › Invoice 2026-041», the section a link back), the whole width, a summary in the aside. */
+export const Record: StoryObj = {
+  globals: { theme: "light" },
+  render: () => <Site record />,
 }
