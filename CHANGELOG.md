@@ -4,6 +4,19 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.17 (2026-11-30)
+
+- **Breaking: `SiteShell` drops the navbar across the top; the content has its own header** (owner, 2026-11-30). The
+  sidebar carries the app's identity again (the tile and name in its 56 band), then the sections. Beside it the
+  content: its header (56, 48 on a phone; `data-site-header`) shows the open page's name (the new required `title`
+  prop, `data-site-title`) on the left and `actions` and `account` (`SiteAccountMenu`) on the right; the page under
+  it is the only part that scrolls. On a phone the header shows ☰, the page's name and the person's face; the drawer
+  is unchanged. `data-site-navbar` and `data-site-navbar-end` are gone (`data-site-content`,
+  `data-site-header-end` are new).
+- `NavBar`'s `band={false}` is gone (nothing draws a sidebar without its band any more).
+- `SiteShell`'s page is no longer inside the drawer's dialog root: a page's own dialog is a top-level one and draws
+  its backdrop. The ☰ is a plain button (`aria-haspopup="dialog"`); closing the drawer gives it the focus back.
+
 ## 0.1.0-next.16 (2026-11-30)
 
 - **Breaking: `SiteShell` has a navbar on top** (owner, 2026-11-30). A navbar spans the whole width at the top (56,

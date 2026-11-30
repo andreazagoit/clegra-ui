@@ -54,9 +54,9 @@ header's pills (`HeaderGroup`, `HeaderPill`, `PillItem`) its floating controls:
 Presentational: your link component (`link`), your words (props), your data. Inside Clegra (an embedded page) Clegra
 draws the chrome around your page: render only the page there ([docs/guide.md](docs/guide.md#an-apps-pages)).
 
-**An app's own website.** `SiteShell` frames it on its own in a tab: a navbar across the top (the app's tile and
-name, global actions, the person's menu `SiteAccountMenu`), under it the app's inner bar as a left sidebar beside the
-page; under 768 the navbar stays and its ☰ opens the sidebar as a drawer
+**An app's own website.** `SiteShell` frames it on its own in a tab: the app's inner bar as a left sidebar with the
+app's tile and name at its top; beside it the content's own header (the page's name, global actions, the person's menu
+`SiteAccountMenu`) over the page; under 768 the header's ☰ opens the sidebar as a drawer
 ([docs/guide.md](docs/guide.md#an-apps-own-website-siteshell)).
 
 **Fonts.** The package ships Clegra's type: Inter and Geist Mono (variable woff2, latin, SIL Open Font License, in

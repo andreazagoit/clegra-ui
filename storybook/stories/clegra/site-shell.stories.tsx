@@ -6,12 +6,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cleg
 import { type NavSection, ShellPage, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
 
 /**
- * AN APP'S OWN WEBSITE (`SiteShell`, @clegra/ui/shell): a navbar across the
- * top with the app's tile and name, a global action and the person's menu
- * (`SiteAccountMenu`); under it the inner bar of Clegra's apps as the site's
- * left sidebar (its sections, its settings at the bottom; no panel, no glass)
- * beside the page. Under 768 the navbar stays, with a ☰ that opens the same
- * sidebar as a drawer. An invoicing app is the example; the data is test data.
+ * AN APP'S OWN WEBSITE (`SiteShell`, @clegra/ui/shell): the inner bar of
+ * Clegra's apps as the site's left sidebar, the app's tile and name at its top
+ * (its sections, its settings at the bottom; no panel, no glass); beside it the
+ * content with its own header (the page's name on the left, a global action and
+ * the person's menu, `SiteAccountMenu`, on the right) and the page under it,
+ * the only part that scrolls. Under 768 the header shows a ☰ that opens the
+ * same sidebar as a drawer. An invoicing app is the example; the data is test data.
  */
 const meta = {
   title: "Clegra/Shell/Site shell",
@@ -45,6 +46,7 @@ function Site() {
       <SiteShell
         accent="green"
         brand={{ name: "Invoices", icon: ReceiptIcon, href: "#home" }}
+        title="Invoices"
         label="Invoices sections"
         sections={sections}
         footer={[{ id: "settings", label: "Settings", href: "#settings", icon: SettingsIcon }]}
@@ -99,7 +101,7 @@ export const Dark: StoryObj = {
   render: () => <Site />,
 }
 
-/** A phone's width: the slim top bar; ☰ opens the sidebar as a drawer (a pick, Esc or a click outside closes it). */
+/** A phone's width: the header shows ☰, the page's name and the person's face; ☰ opens the sidebar as a drawer (a pick, Esc or a click outside closes it). */
 export const Phone: StoryObj = {
   globals: { theme: "light", viewport: { value: "mobile2", isRotated: false } },
   render: () => <Site />,

@@ -236,6 +236,7 @@ export function Frame() {
     <SiteShell
       link={Link}
       brand={{ name: "Orders app", icon: InboxIcon, href: "/site" }}
+      title="Orders"
       label="Orders app sections"
       sections={[{ id: "main", items: [{ id: "home", label: "Home", href: "/site", icon: HouseIcon }, { id: "orders", label: "Orders", href: "/site", icon: InboxIcon, active: true }] }]}
       footer={[{ id: "settings", label: "Settings", href: "/site", icon: SettingsIcon }]}

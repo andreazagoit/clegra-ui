@@ -133,7 +133,7 @@ export default function Page() {
 
 Inside Clegra your app is framed by Clegra itself: its window, the rail of apps and the assistant are Clegra's, and
 your app never draws them. What `@clegra/ui/shell` gives you is the frame of **your own pages**: your website's
-sidebar under a navbar (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
+sidebar and the content's header (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
 heading (`ShellPage`, `PageHeading`) and the floating header's glass pills (`HeaderGroup`, `HeaderPill`, `PillItem`).
 It is presentational: no router (your link component comes in as `link`), no i18n (every word is a prop), no data,
 no persistence. Web only (React DOM).
@@ -191,17 +191,18 @@ how it signs the person in are `@clegra/sdk`'s documents (the web map and sessio
 
 ### An app's own website: `SiteShell`
 
-An app's own website (the pages a person opens on their own in a browser tab) has one frame. At the top a
-**navbar** across the whole width, flush (a hairline under it, 56 high, 48 on a phone), on the sidebar's ground: the
-app's tile and name on the left; on the right the site's global `actions` and the person's menu (`account`, a
-`SiteAccountMenu`). Under it, side by side, the app's inner bar as a **left sidebar**, flush to the left and the
-bottom (no floating panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide: its sections
-(the open one marked), its settings and `footerExtra` pinned at the bottom; and the page on `bg-background`,
-scrolling on its own under the navbar, which never scrolls away. Under 768 the navbar stays, with a ☰ before the
-name, and the sidebar opens as a drawer from the left (the brand and a ✕ atop the same entries; a pick, Esc or a
-click outside closes it; focus stays inside while it is open). The switch is CSS only, so the first HTML never
-flashes. Inside Clegra, Clegra draws the app's name, the rail and the inner bar: render only the page there, without
-`SiteShell`.
+An app's own website (the pages a person opens on their own in a browser tab) has one frame, with no bar across the
+whole width. On the left the app's inner bar as a **sidebar**, flush to the top, the left and the bottom (no floating
+panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide on the sidebar's ground: at its top
+the app's tile and name (the 56 band), then its sections (the open one marked), its settings and `footerExtra` pinned
+at the bottom. On the right the **content**, on `bg-background`: its own **header** (56 high, 48 on a phone) with the
+open page's name (`title`, which the app gives for every page) on the left and, on the right, the site's global
+`actions` and the person's menu (`account`, a `SiteAccountMenu`); under it the page, the only part that scrolls (the
+sidebar and the header stay put). Put the page's own bar (its search, filters and primary action) at the top of the
+page, under the header. Under 768 the sidebar opens as a drawer from the left (the brand and a ✕ atop the same
+entries; a pick, Esc or a click outside closes it; focus stays inside while it is open) and the header shows ☰, the
+page's name and the person's face. The switch is CSS only, so the first HTML never flashes. Inside Clegra, Clegra
+draws the app's name, the rail and the inner bar: render only the page there, without `SiteShell`.
 
 ```tsx
 "use client"
@@ -211,7 +212,7 @@ import { usePathname } from "next/navigation"
 import { KeyRoundIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
 import { isCurrentPath, type NavSection, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
 
-export function SiteFrame({ children }: { children: React.ReactNode }) {
+export function SiteFrame({ title, children }: { title: string; children: React.ReactNode }) {
   const pathname = usePathname()
   const item = (id: string, label: string, href: string, icon: typeof ReceiptIcon) => ({ id, label, href, icon, active: isCurrentPath(pathname, href) })
   const sections: NavSection[] = [
@@ -223,10 +224,11 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
       link={Link}
       accent="green"                                   // the app's accent; none: Clegra's blue
       brand={{ name: "Invoices", icon: ReceiptIcon, href: "/" }}   // or image: { light, dark? } (AppIconImage)
+      title={title}                                    // the open page's name, from your own routes
       label="Invoices sections"
       sections={sections}
       footer={[item("settings", "Settings", "/settings", SettingsIcon)]}
-      account={                                        // the navbar's right end: the signed-in person
+      account={                                        // the header's right end: the signed-in person
         <SiteAccountMenu
           name="Ada Example"
           detail="ada@example.test"
@@ -248,20 +250,19 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 
 - Props: `link?` (`ShellLinkComponent`), `accent?` (`AppAccentName`: the whole site, the drawer included, takes it),
   `brand` (`SiteBrand`: `{ name, href?, icon?: ShellIcon, image?: AppIconImageSource }`; `icon` is drawn in a 28 tile on
-  the accent, `image` masked by `AppIconImage`), `label` (the `aside`'s and its `nav`'s name), `sections`
+  the accent, `image` masked by `AppIconImage`), `title` (the open page's name, in the content's header), `label` (the `aside`'s and its `nav`'s name), `sections`
   (`NavSection[]`), `footer?` (`NavItem[]`), `footerExtra?` (under the footer: a version line), `actions?` (the
-  navbar's right, before the person), `account?` (the navbar's right end), `menuLabel` (the ☰), `closeLabel` (the
+  header's right, before the person), `account?` (the header's right end), `menuLabel` (the ☰), `closeLabel` (the
   drawer's ✕), `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page; put a `ShellPage` in it).
 - `SiteAccountMenu`: `{ name, detail?, image?, label, items: SiteAccountItem[] }`. The trigger is the person's face
   (the image, else the initials) and, from 768 up, their name; `label` is its accessible name. The menu shows `name`
   and `detail` (the email), then the items: `{ id, label, icon, href? | onSelect?, separated?, destructive?, testId? }`
   (a link goes through `link`; `onSelect` is the app's action, such as signing out).
-- Its parts are the inner bar's (`NavBar`, `NavSections`, `NavLink`): the same entries, tooltips and keys. `NavBar`'s
-  `band={false}` draws no band (the docked sidebar under the navbar).
-- Test hooks: `data-site-shell`, `data-site-navbar`, `data-site-navbar-end`, `data-site-menu` (the ☰, with
-  `aria-expanded` and `aria-controls`), `data-site-account` (the person's menu) and `data-site-account-item`,
-  `data-site-sidebar` (the docked one), `data-site-drawer`, `data-site-main`, and the inner bar's `data-app-bar` /
-  `data-app-bar-entry`.
+- Its parts are the inner bar's (`NavBar`, `NavSections`, `NavLink`): the same entries, tooltips and keys.
+- Test hooks: `data-site-shell`, `data-site-sidebar` (the docked one) and `data-site-brand`, `data-site-content`,
+  `data-site-header`, `data-site-title`, `data-site-header-end`, `data-site-menu` (the ☰, with `aria-expanded` and
+  `aria-controls`), `data-site-account` (the person's menu) and `data-site-account-item`, `data-site-drawer`,
+  `data-site-main`, and the inner bar's `data-app-bar` / `data-app-bar-entry`.
 - Stylesheets: `@clegra/ui/styles.css` only (no glass is drawn); `glass.css` is harmless if the app has it.
 
 ## Theming tokens

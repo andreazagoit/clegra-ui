@@ -12,16 +12,18 @@
  *   brand={…} label="Ordini" menuLabel=… closeLabel=…  // the app's tile and name, the words
  *   sections={[{ id, label?, items: NavItem[] }]} // the bar's entries
  *   footer={NavItem[]} footerExtra={…}            // at the bar's foot
- *   actions={…} account={<SiteAccountMenu name label items />}  // the navbar's right
+ *   title="Ordini"                                // the open page's name, in the content's header
+ *   actions={…} account={<SiteAccountMenu name label items />}  // the header's right
  * >
  *   <ShellPage title="Ordini" description=…>{cards}</ShellPage>
  * </SiteShell>
  * ```
  *
- * - `SiteShell`: an app's own website on its own in a tab: a navbar across the top (the brand, `actions`, the person's
- *   menu `account`), under it the inner bar as a left sidebar beside the page; under 768 the navbar stays and its ☰
- *   opens the sidebar as a drawer. Test hooks `data-site-shell`, `data-site-navbar`, `data-site-sidebar`,
- *   `data-site-menu`, `data-site-account`, `data-site-drawer`. Needs only `styles.css`.
+ * - `SiteShell`: an app's own website on its own in a tab: the inner bar as a left sidebar with the brand at its top;
+ *   beside it the content's header (the page's `title`, `actions`, the person's menu `account`) over the page, which
+ *   alone scrolls; under 768 the header's ☰ opens the sidebar as a drawer. Test hooks `data-site-shell`,
+ *   `data-site-sidebar`, `data-site-header`, `data-site-title`, `data-site-menu`, `data-site-account`,
+ *   `data-site-drawer`. Needs only `styles.css`.
  * - `ShellPage` / `PageHeading`: the page's column (`contained` 960, or `full`) and its heading (26/700, a status, a
  *   line of context, the page's own controls), content that scrolls away: never a title band.
  * - `NavItem` = `{ id, label, href, icon, active?, badge?, description?, shortcut?, tooltip?, external?, testId?,
