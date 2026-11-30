@@ -12,14 +12,16 @@
  *   brand={…} label="Ordini" menuLabel=… closeLabel=…  // the app's tile and name, the words
  *   sections={[{ id, label?, items: NavItem[] }]} // the bar's entries
  *   footer={NavItem[]} footerExtra={…}            // at the bar's foot
+ *   actions={…} account={<SiteAccountMenu name label items />}  // the navbar's right
  * >
  *   <ShellPage title="Ordini" description=…>{cards}</ShellPage>
  * </SiteShell>
  * ```
  *
- * - `SiteShell`: an app's own website (shown in a card inside Clegra and on its own in a tab): the inner bar as a left
- *   sidebar flush to the page's edges, the page beside it; under 768 a slim top bar whose ☰ opens it as a drawer.
- *   Test hooks `data-site-shell`, `data-site-sidebar`, `data-site-menu`, `data-site-drawer`. Needs only `styles.css`.
+ * - `SiteShell`: an app's own website on its own in a tab: a navbar across the top (the brand, `actions`, the person's
+ *   menu `account`), under it the inner bar as a left sidebar beside the page; under 768 the navbar stays and its ☰
+ *   opens the sidebar as a drawer. Test hooks `data-site-shell`, `data-site-navbar`, `data-site-sidebar`,
+ *   `data-site-menu`, `data-site-account`, `data-site-drawer`. Needs only `styles.css`.
  * - `ShellPage` / `PageHeading`: the page's column (`contained` 960, or `full`) and its heading (26/700, a status, a
  *   line of context, the page's own controls), content that scrolls away: never a title band.
  * - `NavItem` = `{ id, label, href, icon, active?, badge?, description?, shortcut?, tooltip?, external?, testId?,
@@ -33,7 +35,7 @@
  */
 export { NavBar, NavLink, NavSections, SectionsPill } from "./nav"
 export { PageHeading, ShellPage } from "./page"
-export { SiteShell, type SiteBrand } from "./site"
+export { SiteAccountMenu, SiteShell, type SiteAccountItem, type SiteBrand } from "./site"
 export { APP_ICON_MASK, AppIconImage, type AppIconImageSource } from "./app-icon"
 export { CountBadge } from "./badge"
 export { Keys } from "./keys"

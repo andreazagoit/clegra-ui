@@ -54,8 +54,9 @@ header's pills (`HeaderGroup`, `HeaderPill`, `PillItem`) its floating controls:
 Presentational: your link component (`link`), your words (props), your data. Inside Clegra (an embedded page) Clegra
 draws the chrome around your page: render only the page there ([docs/guide.md](docs/guide.md#an-apps-pages)).
 
-**An app's own website.** `SiteShell` frames it (in a card inside Clegra, or on its own in a tab): the app's inner bar
-as a left sidebar flush to the page's edges, a slim top bar with ☰ and a drawer under 768
+**An app's own website.** `SiteShell` frames it on its own in a tab: a navbar across the top (the app's tile and
+name, global actions, the person's menu `SiteAccountMenu`), under it the app's inner bar as a left sidebar beside the
+page; under 768 the navbar stays and its ☰ opens the sidebar as a drawer
 ([docs/guide.md](docs/guide.md#an-apps-own-website-siteshell)).
 
 **Fonts.** The package ships Clegra's type: Inter and Geist Mono (variable woff2, latin, SIL Open Font License, in
@@ -74,7 +75,7 @@ layer, so yours wins, and the bundled file is then never downloaded. `tokens` ca
 | `@clegra/ui/base-ui/<name>` (+ `react/`, `react-native/`) | both | Base UI parts the components build on (`popover`) |
 | `@clegra/ui/hooks/<name>` (+ `react/`, `react-native/`) | both | `use-mobile` |
 | `@clegra/ui/primitives` (+ `react/`, `react-native/`) | both | HTML's elements under the same names on both platforms |
-| `@clegra/ui/shell` | web | An app's frame: `SiteShell` (an app's own website), `NavBar`, `NavSections`, `NavLink`, `SectionsPill`, `ShellPage`, `PageHeading`, `AppIconImage`, `CountBadge`, `ShortcutsDialog`, the header's pills and surfaces |
+| `@clegra/ui/shell` | web | An app's frame: `SiteShell` (an app's own website) and `SiteAccountMenu`, `NavBar`, `NavSections`, `NavLink`, `SectionsPill`, `ShellPage`, `PageHeading`, `AppIconImage`, `CountBadge`, `ShortcutsDialog`, the header's pills and surfaces |
 | `@clegra/ui/clegra/<name>` | web | `pill`, `surface`, `rows` (`RowList`, `Row`, `RowIcon`, `FactList`, `Fact`), `confirm-switch` (`ConfirmSwitch`), `app-accent` (`AppAccent`, `useAppAccent`) |
 | `@clegra/ui/frame` | web | `ClegraProvider`, `useClegraTheme`, `useClegraHost`, `hostContextFor` |
 | `@clegra/ui/tokens` | any | `colorsFor(mode)`, `radius`, `type` |

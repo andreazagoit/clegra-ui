@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite"
-import { BellIcon, FileTextIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { BellIcon, CircleHelpIcon, FileTextIcon, KeyRoundIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon, WalletIcon } from "lucide-react"
 
 import { Button } from "@clegra/ui/components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@clegra/ui/components/card"
-import { type NavSection, ShellPage, SiteShell } from "@clegra/ui/shell"
+import { type NavSection, ShellPage, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
 
 /**
- * AN APP'S OWN WEBSITE (`SiteShell`, @clegra/ui/shell): the inner bar of
- * Clegra's apps as the site's left sidebar, flush to the page's edges (no
- * panel, no glass), with the app's tile and name, its sections, its settings
- * at the bottom and the signed-in person under them. Under 768 a slim top bar
- * (☰ and the name) opens the same sidebar as a drawer. An invoicing app is the
- * example; the data is test data.
+ * AN APP'S OWN WEBSITE (`SiteShell`, @clegra/ui/shell): a navbar across the
+ * top with the app's tile and name, a global action and the person's menu
+ * (`SiteAccountMenu`); under it the inner bar of Clegra's apps as the site's
+ * left sidebar (its sections, its settings at the bottom; no panel, no glass)
+ * beside the page. Under 768 the navbar stays, with a ☰ that opens the same
+ * sidebar as a drawer. An invoicing app is the example; the data is test data.
  */
 const meta = {
   title: "Clegra/Shell/Site shell",
@@ -48,13 +48,21 @@ function Site() {
         label="Invoices sections"
         sections={sections}
         footer={[{ id: "settings", label: "Settings", href: "#settings", icon: SettingsIcon }]}
-        footerExtra={
-          <div className="flex items-center gap-2 px-2.5 pt-2 text-[0.8125rem]">
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">ada@example.test</span>
-            <Button size="icon-sm" variant="ghost" aria-label="Sign out" title="Sign out">
-              <LogOutIcon />
-            </Button>
-          </div>
+        actions={
+          <Button size="icon-sm" variant="ghost" aria-label="Help" title="Help">
+            <CircleHelpIcon />
+          </Button>
+        }
+        account={
+          <SiteAccountMenu
+            name="Ada Example"
+            detail="ada@example.test"
+            label="Account"
+            items={[
+              { id: "password", label: "Change password", href: "#password", icon: KeyRoundIcon },
+              { id: "sign-out", label: "Sign out", icon: LogOutIcon, separated: true, onSelect: () => {} },
+            ]}
+          />
         }
         menuLabel="Open menu"
         closeLabel="Close"

@@ -88,8 +88,8 @@ export function NavSections({ label, sections, onNavigate }: { label: string; se
  * THE INNER BAR (the app shell design §3): an app's (or an account's) own column,
  * `--shell-sidebar` (320) wide in its floating panel beside a rail (an app shell's `nav`) or a site's sidebar, or in a
  * sheet when there is no room (the app decides, and gives `onClose` there).
- * A band of `--shell-sidebar-band` (56) with the name (or `band`), the content scrolling, `footer`
- * pinned at the bottom.
+ * A band of `--shell-sidebar-band` (56) with the name (or `band`; `false`: no band, where a bar above already says
+ * whose it is, as `SiteShell`'s navbar does), the content scrolling, `footer` pinned at the bottom.
  */
 export function NavBar({
   id,
@@ -107,6 +107,7 @@ export function NavBar({
   name: string
   /** The landmark's name («Sezioni di Posta»). */
   label: string
+  /** What the band shows (default: the name); `false`: no band (without `onClose`). */
   band?: React.ReactNode
   place?: "docked" | "sheet"
   /** In a sheet: the ✕ that puts it away. */
@@ -117,14 +118,18 @@ export function NavBar({
 }) {
   return (
     <aside aria-label={label} data-app-bar={id} data-app-bar-place={place} className="flex min-h-0 flex-1 flex-col text-sidebar-foreground">
-      <div className="flex h-(--shell-sidebar-band) shrink-0 items-center gap-2 px-4">
-        <div className="flex min-w-0 flex-1 items-center gap-2 text-[0.9375rem] font-semibold">{band ?? <span className="truncate">{name}</span>}</div>
-        {onClose && (
-          <Button size="icon-sm" variant="ghost" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
-            <XIcon />
-          </Button>
-        )}
-      </div>
+      {band === false && !onClose ? (
+        <div aria-hidden className="h-(--shell-sidebar-pad) shrink-0" />
+      ) : (
+        <div className="flex h-(--shell-sidebar-band) shrink-0 items-center gap-2 px-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 text-[0.9375rem] font-semibold">{band === false ? null : (band ?? <span className="truncate">{name}</span>)}</div>
+          {onClose && (
+            <Button size="icon-sm" variant="ghost" aria-label={closeLabel} title={closeLabel} onClick={onClose}>
+              <XIcon />
+            </Button>
+          )}
+        </div>
+      )}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
       {footer && <div className="flex shrink-0 flex-col gap-0.5 p-(--shell-sidebar-pad)">{footer}</div>}
     </aside>

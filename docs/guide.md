@@ -133,7 +133,7 @@ export default function Page() {
 
 Inside Clegra your app is framed by Clegra itself: its window, the rail of apps and the assistant are Clegra's, and
 your app never draws them. What `@clegra/ui/shell` gives you is the frame of **your own pages**: your website's
-sidebar (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
+sidebar under a navbar (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
 heading (`ShellPage`, `PageHeading`) and the floating header's glass pills (`HeaderGroup`, `HeaderPill`, `PillItem`).
 It is presentational: no router (your link component comes in as `link`), no i18n (every word is a prop), no data,
 no persistence. Web only (React DOM).
@@ -184,28 +184,32 @@ What it takes:
 - Also: `AppIconImage` (an app icon in Apple's mask), `CountBadge`, `Keys`, `ShortcutsDialog` (the list of
   shortcuts), `ShellLinkProvider` / `useShellLink`, `isCurrentPath`, `initials`, `countLabel`.
 
-When Clegra shows one of your pages (an embedded page, `url: "/embed/…"` in your app's definition), Clegra draws the
-chrome around it: under your embed route render only the page (a `ShellPage`), with no sidebar of your own.
-`@clegra/sdk` handles the embed route itself (its proxy, the ticket, `getEmbedCaller`).
+When Clegra shows one of your pages, it is the same page at your own address (in a frame where your page allows
+one, a view of its own in the Mac app, else a tab), signed in by session transfer, and Clegra draws its rail and your
+app's inner bar (from your web map's pages) beside it. Clegra adds no parameter to the address: what it opens and
+how it signs the person in are `@clegra/sdk`'s documents (the web map and session transfer).
 
 ### An app's own website: `SiteShell`
 
-An app's own website (its pages Clegra shows in a card, the client drawing nothing around them, and the same pages
-open on their own in a browser tab) has one frame: the app's inner bar as a **left sidebar**, flush to the page's
-top, bottom and left (no floating panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide on the sidebar's
-ground. At the top a band of 56 with the app's tile and name; then its sections (the open one marked); its settings
-and `footerExtra` pinned at the bottom. The page is beside it on `bg-background`, scrolling on its own at the
-window's full height. Under 768 the sidebar folds into a slim flush top bar (☰ and the name) and opens as a drawer
-from the left (a pick, Esc or a click outside closes it; focus stays inside while it is open). The switch is CSS
-only, so the first HTML never flashes.
+An app's own website (the pages a person opens on their own in a browser tab) has one frame. At the top a
+**navbar** across the whole width, flush (a hairline under it, 56 high, 48 on a phone), on the sidebar's ground: the
+app's tile and name on the left; on the right the site's global `actions` and the person's menu (`account`, a
+`SiteAccountMenu`). Under it, side by side, the app's inner bar as a **left sidebar**, flush to the left and the
+bottom (no floating panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide: its sections
+(the open one marked), its settings and `footerExtra` pinned at the bottom; and the page on `bg-background`,
+scrolling on its own under the navbar, which never scrolls away. Under 768 the navbar stays, with a ☰ before the
+name, and the sidebar opens as a drawer from the left (the brand and a ✕ atop the same entries; a pick, Esc or a
+click outside closes it; focus stays inside while it is open). The switch is CSS only, so the first HTML never
+flashes. Inside Clegra, Clegra draws the app's name, the rail and the inner bar: render only the page there, without
+`SiteShell`.
 
 ```tsx
 "use client"
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
-import { isCurrentPath, type NavSection, SiteShell } from "@clegra/ui/shell"
+import { KeyRoundIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
+import { isCurrentPath, type NavSection, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
 
 export function SiteFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -217,12 +221,22 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <SiteShell
       link={Link}
-      accent="green"                                   // the app's accent (its manifest's); none: Clegra's blue
+      accent="green"                                   // the app's accent; none: Clegra's blue
       brand={{ name: "Invoices", icon: ReceiptIcon, href: "/" }}   // or image: { light, dark? } (AppIconImage)
       label="Invoices sections"
       sections={sections}
       footer={[item("settings", "Settings", "/settings", SettingsIcon)]}
-      footerExtra={<SignedInPerson />}                 // outside Clegra: the person and sign out
+      account={                                        // the navbar's right end: the signed-in person
+        <SiteAccountMenu
+          name="Ada Example"
+          detail="ada@example.test"
+          label="Account"
+          items={[
+            { id: "password", label: "Change password", href: "/password", icon: KeyRoundIcon },
+            { id: "sign-out", label: "Sign out", icon: LogOutIcon, separated: true, onSelect: signOut },  // your own sign-out
+          ]}
+        />
+      }
       menuLabel="Open menu"
       closeLabel="Close"
     >
@@ -235,12 +249,19 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 - Props: `link?` (`ShellLinkComponent`), `accent?` (`AppAccentName`: the whole site, the drawer included, takes it),
   `brand` (`SiteBrand`: `{ name, href?, icon?: ShellIcon, image?: AppIconImageSource }`; `icon` is drawn in a 28 tile on
   the accent, `image` masked by `AppIconImage`), `label` (the `aside`'s and its `nav`'s name), `sections`
-  (`NavSection[]`), `footer?` (`NavItem[]`), `footerExtra?`, `menuLabel` (the ☰), `closeLabel` (the drawer's ✕),
-  `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page; put a `ShellPage` in it).
-- Its parts are the inner bar's (`NavBar`, `NavSections`, `NavLink`): the same entries, tooltips and keys.
-- Test hooks: `data-site-shell`, `data-site-sidebar` (the docked one), `data-site-bar` (the phone's top bar),
-  `data-site-menu` (the ☰, with `aria-expanded` and `aria-controls`), `data-site-drawer`, `data-site-main`, and the
-  inner bar's `data-app-bar` / `data-app-bar-entry`.
+  (`NavSection[]`), `footer?` (`NavItem[]`), `footerExtra?` (under the footer: a version line), `actions?` (the
+  navbar's right, before the person), `account?` (the navbar's right end), `menuLabel` (the ☰), `closeLabel` (the
+  drawer's ✕), `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page; put a `ShellPage` in it).
+- `SiteAccountMenu`: `{ name, detail?, image?, label, items: SiteAccountItem[] }`. The trigger is the person's face
+  (the image, else the initials) and, from 768 up, their name; `label` is its accessible name. The menu shows `name`
+  and `detail` (the email), then the items: `{ id, label, icon, href? | onSelect?, separated?, destructive?, testId? }`
+  (a link goes through `link`; `onSelect` is the app's action, such as signing out).
+- Its parts are the inner bar's (`NavBar`, `NavSections`, `NavLink`): the same entries, tooltips and keys. `NavBar`'s
+  `band={false}` draws no band (the docked sidebar under the navbar).
+- Test hooks: `data-site-shell`, `data-site-navbar`, `data-site-navbar-end`, `data-site-menu` (the ☰, with
+  `aria-expanded` and `aria-controls`), `data-site-account` (the person's menu) and `data-site-account-item`,
+  `data-site-sidebar` (the docked one), `data-site-drawer`, `data-site-main`, and the inner bar's `data-app-bar` /
+  `data-app-bar-entry`.
 - Stylesheets: `@clegra/ui/styles.css` only (no glass is drawn); `glass.css` is harmless if the app has it.
 
 ## Theming tokens
@@ -265,8 +286,8 @@ the text size belong to the person, so a view sets neither.
 
 ### An app's accent
 
-Every app has its own tint colour, like Apple's apps: one name of a closed palette (never a free colour), declared
-in its manifest (`accent` in `@clegra/sdk`; absent: `blue`, Clegra's).
+Every app has its own tint colour, like Apple's apps: one name of a closed palette (never a free colour), chosen by
+the app (absent: `blue`, Clegra's).
 
 | Name | Light fill / text | Dark fill / text |
 | --- | --- | --- |

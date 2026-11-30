@@ -4,6 +4,18 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.16 (2026-11-30)
+
+- **Breaking: `SiteShell` has a navbar on top** (owner, 2026-11-30). A navbar spans the whole width at the top (56,
+  48 on a phone; `data-site-navbar`): the app's tile and name on the left, the new `actions` and `account` props on
+  the right. Under it the sidebar (no band of its own any more) and the page sit side by side; only the page
+  scrolls. On a phone the navbar stays, with the ☰ before the name; the drawer is unchanged. The phone's top bar
+  (`data-site-bar`) is gone: the navbar is the bar at every width.
+- **`SiteAccountMenu`** (`@clegra/ui/shell`): the person's menu for the navbar: their face (image or initials) and
+  name, a menu with who they are and the app's items (links through the shell's `link`, or actions such as signing
+  out). Test hooks `data-site-account`, `data-site-account-item`.
+- `NavBar`'s `band={false}` draws no band.
+
 ## 0.1.0-next.15 (2026-11-24)
 
 - **Breaking: `SegmentedControl` replaces `Segmented`** (owner, 2026-11-24: a view toggle in the header did not look
