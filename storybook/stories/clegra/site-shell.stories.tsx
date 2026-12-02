@@ -1,18 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react-native-web-vite"
-import { BellIcon, CircleHelpIcon, FileTextIcon, KeyRoundIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon, WalletIcon } from "lucide-react"
+import { BellIcon, FileTextIcon, PlusIcon, ReceiptIcon, SearchIcon, SettingsIcon, UsersIcon, WalletIcon } from "lucide-react"
 
 import { Button } from "@clegra/ui/components/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@clegra/ui/components/card"
-import { type NavSection, ShellPage, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
+import { HeaderPill, type NavSection, PillItem, ShellPage, SiteAccountPill, SiteShell } from "@clegra/ui/shell"
 
 /**
  * AN APP'S OWN WEBSITE (`SiteShell`, @clegra/ui/shell): the inner bar of
  * Clegra's apps as the site's left sidebar, the app's tile and name at its top
  * (its sections, its settings at the bottom; no panel, no glass); beside it the
- * content with its own header (the page's name on the left, a global action and
- * the person's menu, `SiteAccountMenu`, on the right) and the page under it,
- * the only part that scrolls. Under 768 the header shows a ☰ that opens the
- * same sidebar as a drawer. An invoicing app is the example; the data is test data.
+ * page, the only part that scrolls, topped by its bar: the search on a list or
+ * the page's name on a record, the actions on the right (the person,
+ * `SiteAccountPill`, then «New invoice»). Under 768 the ☰ and the person lead,
+ * the title is centred, the action trails and the search sits at the bottom. An invoicing app is the example; the data is test data.
  */
 const meta = {
   title: "Clegra/Shell/Site shell",
@@ -45,31 +45,38 @@ function Site({ record = false }: { record?: boolean }) {
     <div className="fixed inset-0">
       <SiteShell
         accent="green"
-        brand={{ name: "Invoices", icon: ReceiptIcon, href: "#home" }}
-        title={record ? { label: "Breadcrumb", trail: [{ label: "Invoices", href: "#invoices" }, { label: "Invoice 2026-041" }] } : "Invoices"}
+        sidebar={{
+          brand: { name: "Invoices", icon: ReceiptIcon, href: "#home" },
+          label: "Invoices sections",
+          sections,
+          footer: [{ id: "settings", label: "Settings", href: "#settings", icon: SettingsIcon }],
+          menuLabel: "Open menu",
+          closeLabel: "Close",
+        }}
+        title={record ? "Invoice 2026-041" : "Invoices"}
         width={record ? "full" : "contained"}
         aside={record ? { label: "Summary", content: <Card><CardHeader><CardTitle>Total</CardTitle><CardDescription>120,00 € · sent, not yet paid</CardDescription></CardHeader></Card> } : undefined}
-        label="Invoices sections"
-        sections={sections}
-        footer={[{ id: "settings", label: "Settings", href: "#settings", icon: SettingsIcon }]}
-        actions={
-          <Button size="icon-sm" variant="ghost" aria-label="Help" title="Help">
-            <CircleHelpIcon />
-          </Button>
-        }
-        account={
-          <SiteAccountMenu
-            name="Ada Example"
-            detail="ada@example.test"
-            label="Account"
-            items={[
-              { id: "password", label: "Change password", href: "#password", icon: KeyRoundIcon },
-              { id: "sign-out", label: "Sign out", icon: LogOutIcon, separated: true, onSelect: () => {} },
-            ]}
-          />
-        }
-        menuLabel="Open menu"
-        closeLabel="Close"
+        bar={{
+          search: record ? undefined : (
+            <HeaderPill className="w-full px-3 md:w-[min(26rem,40vw)] md:min-w-48">
+              <SearchIcon aria-hidden className="size-4 text-muted-foreground" />
+              <input type="search" placeholder="Search…" aria-label="Search" className="h-8 min-w-0 flex-1 bg-transparent text-[0.875rem] outline-none" />
+            </HeaderPill>
+          ),
+          actions: [
+            { id: "account", place: "leading", content: <SiteAccountPill name="Ada Example" detail="ada@example.test" href="#account" label="Account" /> },
+            {
+              id: "new",
+              place: "trailing",
+              content: (
+                <HeaderPill tone="tinted">
+                  <PillItem icon={<PlusIcon aria-hidden />} label="New invoice" />
+                </HeaderPill>
+              ),
+            },
+          ],
+          actionsLabel: "Page actions",
+        }}
       >
         <ShellPage title={record ? "Invoice 2026-041" : "Invoices"} description="Every invoice issued this year, newest first." actions={<Button>New invoice</Button>}>
             <div className="grid gap-4 @[680px]:grid-cols-2">
@@ -101,7 +108,7 @@ export const Dark: StoryObj = {
   render: () => <Site />,
 }
 
-/** A phone's width: the header shows ☰, the page's name and the person's face; ☰ opens the sidebar as a drawer (a pick, Esc or a click outside closes it). */
+/** A phone's width: ☰ and the person on the left, the action on the right, the search at the bottom; ☰ opens the sidebar as a drawer (a pick, Esc or a click outside closes it). */
 export const Phone: StoryObj = {
   globals: { theme: "light", viewport: { value: "mobile2", isRotated: false } },
   render: () => <Site />,
@@ -113,7 +120,7 @@ export const PhoneDark: StoryObj = {
   render: () => <Site />,
 }
 
-/** A record: its trail in the header («Invoices › Invoice 2026-041», the section a link back), the whole width, a summary in the aside. */
+/** A record: no search, so the bar shows its name («Invoice 2026-041»); the whole width, a summary in the aside. */
 export const Record: StoryObj = {
   globals: { theme: "light" },
   render: () => <Site record />,

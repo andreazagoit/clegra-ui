@@ -133,7 +133,7 @@ export default function Page() {
 
 Inside Clegra your app is framed by Clegra itself: its window, the rail of apps and the assistant are Clegra's, and
 your app never draws them. What `@clegra/ui/shell` gives you is the frame of **your own pages**: your website's
-sidebar and the content's header (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
+sidebar and the page's bar (`SiteShell`, below), the inner bar's entries (`NavBar`, `NavSections`, `NavLink`), the page's column and
 heading (`ShellPage`, `PageHeading`) and the floating header's glass pills (`HeaderGroup`, `HeaderPill`, `PillItem`).
 It is presentational: no router (your link component comes in as `link`), no i18n (every word is a prop), no data,
 no persistence. Web only (React DOM).
@@ -185,23 +185,52 @@ What it takes:
   shortcuts), `ShellLinkProvider` / `useShellLink`, `isCurrentPath`, `initials`, `countLabel`.
 
 When Clegra shows one of your pages, it is the same page at your own address (in a frame where your page allows
-one, a view of its own in the Mac app, else a tab), signed in by session transfer, and Clegra draws its rail and your
-app's inner bar (from your web map's pages) beside it. Clegra adds no parameter to the address: what it opens and
+one, a view of its own in the Mac app, else a tab), signed in by session transfer, with your own sidebar (your site's
+navigation, `SiteShell` below) and Clegra's rail beside it; your web map's pages tell Clegra's assistant what your site
+has. Clegra adds no parameter to the address: what it opens and
 how it signs the person in are `@clegra/sdk`'s documents (the web map and session transfer).
 
 ### An app's own website: `SiteShell`
 
-An app's own website (the pages a person opens on their own in a browser tab) has one frame, with no bar across the
-whole width. On the left the app's inner bar as a **sidebar**, flush to the top, the left and the bottom (no floating
-panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide on the sidebar's ground: at its top
-the app's tile and name (the 56 band), then its sections (the open one marked), its settings and `footerExtra` pinned
-at the bottom. On the right the **content**, on `bg-background`: its own **header** (56 high, 48 on a phone) with the
-open page's name (`title`, which the app gives for every page) on the left and, on the right, the site's global
-`actions` and the person's menu (`account`, a `SiteAccountMenu`); under it the page, the only part that scrolls (the
-sidebar and the header stay put). On a record the title is its **trail** (`{ trail, label }`: «Invoices › Invoice
-2026-041», every step but the last a link back; on a phone «‹ Invoices» and the record's name, which truncates), so the
-page needs no breadcrumb and no back button of its own. The page's own bar (its search, filters and primary action)
-is `pageBar`: at the top of the page, sticky, over the whole width.
+`SiteShell` is the **page's container** of an app's own website (the pages a person opens on their own in a browser
+tab). It wraps the page; there is no bar across the whole width and no header over the page.
+
+- **The sidebar** (`sidebar`, optional): the app's inner bar on the left, flush to the top, the left and the bottom (no
+  floating panel, no radius, no glass; a hairline on its right), `--shell-sidebar` (320) wide on the sidebar's ground:
+  at its top the app's tile and name (the 56 band), then its sections (the open one marked), its `footer` items and
+  `footerExtra` pinned at the bottom. Under 768 it opens as a drawer from the left (the brand and a ✕ atop the same
+  entries; a pick, Esc or a click outside closes it; focus stays inside while it is open), from the ☰ that starts the
+  bar. Without a sidebar the page is alone, with no ☰.
+- **The bar** (`bar`, a `SiteBar`), sticky atop the page, which alone scrolls: **either** the page's name (`title`,
+  which the app gives for every page: «Invoices», on a record «Invoice 2026-041») **or**, on a page that has one, its
+  search, **plus** the page's actions. Each action (`SiteBarAction`: `{ id, place, content }`) is declared `leading`
+  or `trailing`, which matters only on a phone:
+  - from 768 up: the title or the search on the left, **every** action on the right, in the order declared;
+  - on a phone: the ☰ and the `leading` actions on the left, the title centred, the `trailing` actions on the right;
+    the search moves to a bar at the bottom of the screen (like iOS), and the page keeps room for it.
+- **The navigation stack**, like iOS: each section of the sidebar is a stack's root (no back button); opening a page
+  under it (a record, a form) pushes it, and the container shows «‹ the previous page's title» as the bar's first item
+  (on a phone in the ☰'s place, from 768 up before the title); back pops one level, choosing another section starts
+  again at its root. The pages only know their parent: the app gives `stack` (the pages under this one, root first),
+  which `stackOf(href, parentOf)` builds from its own parent resolver (`parentOf(href)`: the parent's `{ title, href }`,
+  or null for a root). `backLabel` («Back to») prefixes the back link's accessible name. No trail.
+
+  | | a root | a pushed page |
+  |---|---|---|
+  | from 768 up | title or search on the left, the actions on the right | ‹ back, title or search on the left, the actions on the right |
+  | a phone | ☰ and the leading actions, the title centred, the trailing actions; the search at the bottom | ‹ back and the leading actions, the title centred, the trailing actions; the search at the bottom |
+- **The pill rule** for the actions: each item with words (a filter, a text button, the primary action) is its own
+  `HeaderPill`; one pill holds several items only for a group of icon-only buttons or a segmented view switch.
+- **The person** is an action like the others, usually `leading`: `SiteAccountPill`, their face as a round pill linking
+  to their own page (who they are, their settings, signing out).
+- **The action pills**: `ActionPill` (`{ icon, label, href? | onClick?, tone?: "glass" | "tinted", disabled? }` and
+  `data-…` hooks), one action as its own pill, a link through `link` or a button, the words hidden on a phone (still
+  its accessible name); `MorePill` (`{ label, items: MoreItem[] }`, `MoreItem` `{ id, label, icon?, href? | onSelect? }`),
+  «⋯» as a round pill with a menu, for the secondary actions a phone has no room for (nothing without items).
+
+An app whose pages draw their search or actions through a portal gives the bar the elements: `searchRef` (the
+search's element; `searchRef` alone says the page has a search) and, for the actions, an action whose `content` is
+the app's own slot element (an action that shows nothing folds away).
 
 **The page's layout** is two independent options:
 
@@ -214,9 +243,7 @@ is `pageBar`: at the top of the page, sticky, over the whole width.
   `start` above the main content, `end` under it.
 
 `fill` makes the page exactly the content's height, for a page whose own part scrolls inside it (a list's table in its
-box); without it the page grows and scrolls. Under 768 the sidebar opens as a drawer from the left (the brand and a ✕ atop the same
-entries; a pick, Esc or a click outside closes it; focus stays inside while it is open) and the header shows ☰, the
-page's name and the person's face. The switch is CSS only, so the first HTML never flashes. Inside Clegra, Clegra
+box); without it the page grows and scrolls. Every switch at 768 is CSS only, so the first HTML never flashes. Inside Clegra, Clegra
 draws the app's name, the rail and the inner bar: render only the page there, without `SiteShell`.
 
 ```tsx
@@ -224,8 +251,8 @@ draws the app's name, the rail and the inner bar: render only the page there, wi
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { KeyRoundIcon, LogOutIcon, ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
-import { isCurrentPath, type NavSection, SiteAccountMenu, SiteShell } from "@clegra/ui/shell"
+import { ReceiptIcon, SettingsIcon, UsersIcon } from "lucide-react"
+import { isCurrentPath, type NavSection, SiteAccountPill, SiteShell } from "@clegra/ui/shell"
 
 export function SiteFrame({ title, children }: { title: string; children: React.ReactNode }) {
   const pathname = usePathname()
@@ -238,24 +265,23 @@ export function SiteFrame({ title, children }: { title: string; children: React.
     <SiteShell
       link={Link}
       accent="green"                                   // the app's accent; none: Clegra's blue
-      brand={{ name: "Invoices", icon: ReceiptIcon, href: "/" }}   // or image: { light, dark? } (AppIconImage)
+      sidebar={{
+        brand: { name: "Invoices", icon: ReceiptIcon, href: "/" },   // or image: { light, dark? } (AppIconImage)
+        label: "Invoices sections",
+        sections,
+        footer: [item("settings", "Settings", "/settings", SettingsIcon)],
+        menuLabel: "Open menu",
+        closeLabel: "Close",
+      }}
       title={title}                                    // the open page's name, from your own routes
-      label="Invoices sections"
-      sections={sections}
-      footer={[item("settings", "Settings", "/settings", SettingsIcon)]}
-      account={                                        // the header's right end: the signed-in person
-        <SiteAccountMenu
-          name="Ada Example"
-          detail="ada@example.test"
-          label="Account"
-          items={[
-            { id: "password", label: "Change password", href: "/password", icon: KeyRoundIcon },
-            { id: "sign-out", label: "Sign out", icon: LogOutIcon, separated: true, onSelect: signOut },  // your own sign-out
-          ]}
-        />
-      }
-      menuLabel="Open menu"
-      closeLabel="Close"
+      bar={{
+        search: <InvoiceSearch />,                     // a list's search; none: the title shows
+        actions: [
+          { id: "account", place: "leading", content: <SiteAccountPill name="Ada Example" detail="ada@example.test" href="/account" label="Account" /> },
+          { id: "new", place: "trailing", content: <NewInvoiceButton /> },   // the page's filters, views, primary action
+        ],
+        actionsLabel: "Page actions",
+      }}
       width="full"                                     // or "contained"; aside={{ label, content, side? }} beside it
     >
       {children}
@@ -265,25 +291,27 @@ export function SiteFrame({ title, children }: { title: string; children: React.
 ```
 
 - Props: `link?` (`ShellLinkComponent`), `accent?` (`AppAccentName`: the whole site, the drawer included, takes it),
-  `brand` (`SiteBrand`: `{ name, href?, icon?: ShellIcon, image?: AppIconImageSource }`; `icon` is drawn in a 28 tile on
-  the accent, `image` masked by `AppIconImage`), `title` (the open page's name or its trail, in the content's header), `label` (the `aside`'s and its `nav`'s name), `sections`
-  (`NavSection[]`), `footer?` (`NavItem[]`), `footerExtra?` (under the footer: a version line), `actions?` (the
-  header's right, before the person), `account?` (the header's right end), `menuLabel` (the ☰), `closeLabel` (the
-  drawer's ✕), `pageBar?` (the page's own bar, sticky atop the page), `width?` (`"full"` | `"contained"`, default
-  `"full"`), `aside?` (`SiteAside`: `{ content, label, side?: "start" | "end" }`), `fill?` (the page is the content's
-  height), `id?` (`data-app-bar`, default `site`), `className?`, `children` (the page's main content).
-- `title` is a `SiteTitle`: a string, or `{ trail: SiteCrumb[]; label }` with `SiteCrumb` `{ label, href? }` (`label`
-  names the breadcrumb for screen readers, «Breadcrumb»).
-- `SiteAccountMenu`: `{ name, detail?, image?, label, items: SiteAccountItem[] }`. The trigger is the person's face
-  (the image, else the initials) and, from 768 up, their name; `label` is its accessible name. The menu shows `name`
-  and `detail` (the email), then the items: `{ id, label, icon, href? | onSelect?, separated?, destructive?, testId? }`
-  (a link goes through `link`; `onSelect` is the app's action, such as signing out).
+  `sidebar?` (`SiteSidebar`), `title` (the open page's name, in the bar when the page has no search), `bar?`
+  (`SiteBar`), `width?` (`"full"` | `"contained"`, default `"full"`), `aside?` (`SiteAside`: `{ content, label, side?:
+  "start" | "end" }`), `fill?` (the page is the content's height), `stack?` (`SiteStackEntry[]`: `{ title, href }`, the
+  pages under this one, root first), `backLabel?`, `className?`, `children` (the page's main content).
+- `SiteSidebar`: `{ brand, label, sections, footer?, footerExtra?, menuLabel, closeLabel, id? }`. `brand` is a
+  `SiteBrand` (`{ name, href?, icon?: ShellIcon, image?: AppIconImageSource }`; `icon` is drawn in a 28 tile on the
+  accent, `image` masked by `AppIconImage`), `label` names the sidebar and its `nav`, `menuLabel` the ☰, `closeLabel`
+  the drawer's ✕, `id` is `data-app-bar` (default `site`).
+- `SiteBar`: `{ search?, searchRef?, actions?: SiteBarAction[], actionsLabel? }`; `SiteBarAction`: `{ id, place:
+  "leading" | "trailing", content }`.
+- `SiteAccountPill`: `{ name, detail?, image?, href, label, current? }`: the person's face (the image, else the
+  initials of `name`, or of `detail` when the name is empty) as a round pill linking to `href` through `link`;
+  `label` is its accessible name and tooltip; `current` marks it on the person's own page.
 - Its parts are the inner bar's (`NavBar`, `NavSections`, `NavLink`): the same entries, tooltips and keys.
 - Test hooks: `data-site-shell`, `data-site-sidebar` (the docked one) and `data-site-brand`, `data-site-content`,
-  `data-site-header`, `data-site-title`, `data-site-header-end`, `data-site-menu` (the ☰, with `aria-expanded` and
-  `aria-controls`), `data-site-account` (the person's menu) and `data-site-account-item`, `data-site-drawer`,
-  `data-site-main`, and the inner bar's `data-app-bar` / `data-app-bar-entry`.
-- Stylesheets: `@clegra/ui/styles.css` only (no glass is drawn); `glass.css` is harmless if the app has it.
+  `data-site-main`, `data-site-bar`, `data-site-bar-leading`, `data-site-title`, `data-site-bar-search`,
+  `data-site-bar-trailing`, `data-site-action` (`data-site-action-place`), `data-site-back` (the back link),
+  `data-site-menu` (the ☰, with
+  `aria-expanded` and `aria-controls`), `data-site-account` (the person's pill), `data-site-drawer`, `data-site-page`,
+  and the inner bar's `data-app-bar` / `data-app-bar-entry`.
+- Stylesheets: `@clegra/ui/styles.css` and `glass.css` (the bar's pills).
 
 ## Theming tokens
 

@@ -9,21 +9,21 @@
  * ```tsx
  * <SiteShell
  *   link={Link}
- *   brand={…} label="Ordini" menuLabel=… closeLabel=…  // the app's tile and name, the words
- *   sections={[{ id, label?, items: NavItem[] }]} // the bar's entries
- *   footer={NavItem[]} footerExtra={…}            // at the bar's foot
- *   title="Ordini"                                // the open page's name, in the content's header
- *   actions={…} account={<SiteAccountMenu name label items />}  // the header's right
+ *   sidebar={{ brand, label, sections, footer?, footerExtra?, menuLabel, closeLabel }}  // optional
+ *   title="Ordini"                                // the page's name, in the bar when it has no search
+ *   bar={{ search?, actions: [{ id, place: "leading" | "trailing", content }] }}
+ *   stack={stackOf(pathname, parentOf)}           // the pages under this one: «‹ Ordini» on a record
  * >
  *   <ShellPage title="Ordini" description=…>{cards}</ShellPage>
  * </SiteShell>
  * ```
  *
- * - `SiteShell`: an app's own website on its own in a tab: the inner bar as a left sidebar with the brand at its top;
- *   beside it the content's header (the page's `title`, `actions`, the person's menu `account`) over the page, which
- *   alone scrolls; under 768 the header's ☰ opens the sidebar as a drawer. Test hooks `data-site-shell`,
- *   `data-site-sidebar`, `data-site-header`, `data-site-title`, `data-site-menu`, `data-site-account`,
- *   `data-site-drawer`. Needs only `styles.css`.
+ * - `SiteShell`: the page's container on an app's own website: an optional sidebar (a drawer on a phone, opened by
+ *   the bar's ☰), the page's bar (the title or the search, the actions: from 768 up all on the right in order; on a
+ *   phone leading left, the title centred, trailing right, the search at the bottom), the page, which alone scrolls.
+ *   Test hooks `data-site-shell`, `data-site-sidebar`, `data-site-bar`, `data-site-bar-leading`, `data-site-title`,
+ *   `data-site-bar-search`, `data-site-bar-trailing`, `data-site-action`, `data-site-menu`, `data-site-account`,
+ *   `data-site-drawer`. Needs `styles.css` and `glass.css`.
  * - `ShellPage` / `PageHeading`: the page's column (`contained` 960, or `full`) and its heading (26/700, a status, a
  *   line of context, the page's own controls), content that scrolls away: never a title band.
  * - `NavItem` = `{ id, label, href, icon, active?, badge?, description?, shortcut?, tooltip?, external?, testId?,
@@ -37,7 +37,8 @@
  */
 export { NavBar, NavLink, NavSections, SectionsPill } from "./nav"
 export { PageHeading, ShellPage } from "./page"
-export { SiteAccountMenu, SiteShell, type SiteAccountItem, type SiteAside, type SiteBrand, type SiteCrumb, type SiteTitle } from "./site"
+export { ActionPill, MorePill, type MoreItem } from "./actions"
+export { SiteAccountPill, SiteShell, type SiteAside, type SiteBar, type SiteBarAction, type SiteBrand, type SiteSidebar } from "./site"
 export { APP_ICON_MASK, AppIconImage, type AppIconImageSource } from "./app-icon"
 export { CountBadge } from "./badge"
 export { Keys } from "./keys"
@@ -46,5 +47,5 @@ export { HeaderGroup, HeaderPill, Hint, PillDivider, PillItem, ShortcutKeys, typ
 export { FloatingPanel, ScrollEdge } from "../clegra/surface"
 export { SegmentedControl, type SegmentedItem } from "../clegra/segmented"
 export { ShellLinkProvider, useShellLink, type ShellLinkComponent } from "./link"
-export { countLabel, initials, isCurrentPath } from "./model"
+export { countLabel, initials, isCurrentPath, stackOf, type SiteStackEntry } from "./model"
 export type { DataAttributes, NavItem, NavSection, ShellIcon, ShortcutKeysValue } from "./types"

@@ -54,9 +54,12 @@ header's pills (`HeaderGroup`, `HeaderPill`, `PillItem`) its floating controls:
 Presentational: your link component (`link`), your words (props), your data. Inside Clegra (an embedded page) Clegra
 draws the chrome around your page: render only the page there ([docs/guide.md](docs/guide.md#an-apps-pages)).
 
-**An app's own website.** `SiteShell` frames it on its own in a tab: the app's inner bar as a left sidebar with the
-app's tile and name at its top; beside it the content's own header (the page's name, global actions, the person's menu
-`SiteAccountMenu`; on a record its trail, «Invoices › Invoice 2026-041») over the page, in one of two widths (`full`, `contained`) with an optional `aside`; under 768 the header's ☰ opens the sidebar as a drawer
+**An app's own website.** `SiteShell` is the page's container on its own in a tab: an optional sidebar (the app's
+inner bar, its tile and name at the top); the page, topped by its bar with either the page's name or its search, plus
+its actions, each `leading` or `trailing` (from 768 up all on the right; on a phone leading left, the title centred,
+trailing right, the search at the bottom), in one of two widths (`full`, `contained`) with an optional `aside`; under
+768 the bar's ☰ opens the sidebar as a drawer. Like iOS, a page under a section's root shows «‹ the previous page» from
+its navigation stack (`stack`, `stackOf`). `ActionPill` and `MorePill` are the bar's action pills
 ([docs/guide.md](docs/guide.md#an-apps-own-website-siteshell)).
 
 **Fonts.** The package ships Clegra's type: Inter and Geist Mono (variable woff2, latin, SIL Open Font License, in
@@ -75,7 +78,7 @@ layer, so yours wins, and the bundled file is then never downloaded. `tokens` ca
 | `@clegra/ui/base-ui/<name>` (+ `react/`, `react-native/`) | both | Base UI parts the components build on (`popover`) |
 | `@clegra/ui/hooks/<name>` (+ `react/`, `react-native/`) | both | `use-mobile` |
 | `@clegra/ui/primitives` (+ `react/`, `react-native/`) | both | HTML's elements under the same names on both platforms |
-| `@clegra/ui/shell` | web | An app's frame: `SiteShell` (an app's own website) and `SiteAccountMenu`, `NavBar`, `NavSections`, `NavLink`, `SectionsPill`, `ShellPage`, `PageHeading`, `AppIconImage`, `CountBadge`, `ShortcutsDialog`, the header's pills and surfaces |
+| `@clegra/ui/shell` | web | An app's frame: `SiteShell` (an app's own website) and `SiteAccountPill`, `ActionPill`, `MorePill`, `stackOf`, `NavBar`, `NavSections`, `NavLink`, `SectionsPill`, `ShellPage`, `PageHeading`, `AppIconImage`, `CountBadge`, `ShortcutsDialog`, the header's pills and surfaces |
 | `@clegra/ui/clegra/<name>` | web | `pill`, `surface`, `rows` (`RowList`, `Row`, `RowIcon`, `FactList`, `Fact`), `confirm-switch` (`ConfirmSwitch`), `app-accent` (`AppAccent`, `useAppAccent`) |
 | `@clegra/ui/frame` | web | `ClegraProvider`, `useClegraTheme`, `useClegraHost`, `hostContextFor` |
 | `@clegra/ui/tokens` | any | `colorsFor(mode)`, `radius`, `type` |

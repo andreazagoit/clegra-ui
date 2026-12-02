@@ -1,20 +1,18 @@
 "use client"
 
-import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { ChevronLeftIcon, MenuIcon } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "cn"
 
 import type { AppAccentName } from "../brand/accents"
 import { AppAccentContext, appAccentProps } from "../clegra/app-accent"
+import { HeaderPill, Hint, PillItem } from "../clegra/pill"
 import { Avatar, AvatarFallback, AvatarImage } from "../components/avatar"
-import { Button } from "../components/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "../components/dropdown-menu"
 import { Sheet, SheetContent } from "../components/sheet"
 import { useIsMobile } from "../hooks/use-mobile"
 import { AppIconImage, type AppIconImageSource } from "./app-icon"
 import { ShellLinkProvider, useShellLink, type ShellLinkComponent } from "./link"
-import { initials } from "./model"
+import { initials, type SiteStackEntry } from "./model"
 import { NavBar, NavLink, NavSections } from "./nav"
 import type { NavItem, NavSection, ShellIcon } from "./types"
 
@@ -29,14 +27,45 @@ export type SiteBrand = {
   image?: AppIconImageSource
 }
 
-/** One step of a page's trail in the content's header: a section («Price lists», a link back) or the record. */
-export type SiteCrumb = { label: string; href?: string }
+/**
+ * One action of the page's bar: its `content` (a pill, or a group of pills) and where it goes on a phone: `leading`
+ * (on the left, before the title) or `trailing` (on the right). From 768 up every action is on the right, in the
+ * order declared. An action whose content shows nothing (an app's empty slot) folds away.
+ */
+export type SiteBarAction = { id: string; place: "leading" | "trailing"; content: React.ReactNode }
 
 /**
- * The content header's title: the open page's name («Quotes»), or its trail (`{ trail, label }`: «Price lists › Spring
- * list», every step but the last a link back; `label` names the breadcrumb, «Breadcrumb»).
+ * THE PAGE'S BAR, atop the page (sticky): EITHER the page's name (`SiteShell`'s `title`) OR, on a page that has one, its
+ * `search`, plus its `actions`. From 768 up: the title or the search on the left, every action on the right. On a
+ * phone: the ☰ (with a sidebar) and the `leading` actions on the left, the title centred, the `trailing` actions on
+ * the right; the search moves to a bar at the bottom of the screen. `searchRef` is the search's element, for an app
+ * whose pages draw their search into it through a portal (`search` empty then; `searchRef` alone says the page has a
+ * search). `actionsLabel` names the actions' group («Page actions»).
  */
-export type SiteTitle = string | { trail: SiteCrumb[]; label: string }
+export type SiteBar = {
+  search?: React.ReactNode
+  searchRef?: React.Ref<HTMLDivElement>
+  actions?: SiteBarAction[]
+  actionsLabel?: string
+}
+
+/** The sidebar: whose site it is (`brand`, atop it and atop the phone's drawer), its `sections`, the `footer` items and `footerExtra` pinned at the bottom. */
+export type SiteSidebar = {
+  brand: SiteBrand
+  /** The sidebar's landmark name («Invoices sections»), for the `aside` and its `nav`. */
+  label: string
+  sections: NavSection[]
+  /** Pinned at the bottom of the sidebar: the app's settings. */
+  footer?: NavItem[]
+  /** Under the footer's items: a version line, a note. */
+  footerExtra?: React.ReactNode
+  /** The phone's ☰ that opens it as a drawer («Open menu»). */
+  menuLabel: string
+  /** The drawer's ✕ («Close»). */
+  closeLabel: string
+  /** `data-app-bar` on the sidebar (default «site»). */
+  id?: string
+}
 
 /** The aside: a secondary column of the page beside its main content (a record's summary, a settings page's own menu). */
 export type SiteAside = {
@@ -45,53 +74,6 @@ export type SiteAside = {
   side?: "start" | "end"
   /** The aside's landmark name («Summary»). */
   label: string
-}
-
-/**
- * The content header's title. A trail shows every step from 768 up; on a phone only «‹ the last link» and the page's
- * own step, which truncates first.
- */
-function SiteTitleText({ title }: { title: SiteTitle }) {
-  const Link = useShellLink()
-  const look = "min-w-0 flex-1 text-[0.9375rem] font-semibold md:text-[1.0625rem]"
-  if (typeof title === "string")
-    return (
-      <p data-site-title="" className={cn(look, "truncate")}>
-        {title}
-      </p>
-    )
-  const { trail, label } = title
-  const back = trail.slice(0, -1).findLastIndex((crumb) => crumb.href)
-  return (
-    <nav aria-label={label} data-site-title="" className={look}>
-      <ol className="flex min-w-0 items-center gap-1.5">
-        {trail.map((crumb, i) => {
-          const last = i === trail.length - 1
-          return (
-            <li key={`${i}-${crumb.label}`} className={cn("flex min-w-0 items-center gap-1.5", last ? "shrink" : "shrink-0", !last && i !== back && "max-md:hidden")}>
-              {i > 0 && (
-                <span aria-hidden className={cn("text-muted-foreground", i - 1 === back && "max-md:hidden")}>
-                  ›
-                </span>
-              )}
-              {last ? (
-                <span aria-current="page" className="truncate">
-                  {crumb.label}
-                </span>
-              ) : crumb.href ? (
-                <Link href={crumb.href} data-site-crumb="" className="flex items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-                  <ChevronLeftIcon aria-hidden className="size-4 md:hidden" />
-                  {crumb.label}
-                </Link>
-              ) : (
-                <span className="text-muted-foreground">{crumb.label}</span>
-              )}
-            </li>
-          )
-        })}
-      </ol>
-    </nav>
-  )
 }
 
 /** The brand's tile and name; a link to `href` when there is one. */
@@ -119,121 +101,84 @@ function SiteBrandMark({ brand, onNavigate }: { brand: SiteBrand; onNavigate?: (
   )
 }
 
-/** One entry of the person's menu: a link (`href`) or an action (`onSelect`). */
-export type SiteAccountItem = {
-  id: string
-  label: string
-  icon: ShellIcon
-  href?: string
-  onSelect?: () => void
-  /** Drawn in the destructive colour (a sign-out is not: it loses nothing). */
-  destructive?: boolean
-  /** A separator above it (sign-out, after the person's pages). */
-  separated?: boolean
-  testId?: string
-}
-
-const MENU_ITEM =
-  "relative flex cursor-default items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
-
 /**
- * THE PERSON'S MENU, at the right of `SiteShell`'s content header (`account`): their face (the image, else the initials) and,
- * from 768 up, their name; it opens a menu with who they are (`name`, `detail`: the email) and `items` (their own
- * pages, then sign out). `label` names the trigger («Account»). The app's words, the app's links (`SiteShell`'s
- * `link`), the app's actions (`onSelect`: a sign-out is the app's to do).
+ * THE PERSON, first in `SiteShell`'s bar (`bar.lead`): their face (the image, else the initials) as a round header pill,
+ * a link to their own page (`href`: who they are, their settings, signing out). `label` names it («Account»), with its
+ * tooltip; `detail` (the email) helps the initials when the name is empty.
  */
-export function SiteAccountMenu({ name, detail, image, label, items }: { name: string; detail?: string; image?: string; label: string; items: SiteAccountItem[] }) {
+export function SiteAccountPill({ name, detail, image, href, label, current = false }: { name: string; detail?: string; image?: string; href: string; label: string; current?: boolean }) {
   const Link = useShellLink()
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="ghost" aria-label={label} title={label} data-site-account="" className="h-9 gap-2 rounded-full px-1 md:pr-3">
-            <Avatar size="sm" className="size-7">
-              {image ? <AvatarImage src={image} alt="" /> : null}
-              <AvatarFallback className="text-[0.6875rem] font-semibold">{initials(name, detail)}</AvatarFallback>
-            </Avatar>
-            <span className="hidden max-w-48 truncate text-[0.8125rem] font-medium md:inline">{name}</span>
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5">
-            <span className="truncate text-sm font-semibold text-foreground">{name}</span>
-            {detail && <span className="truncate">{detail}</span>}
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        {items.map((item) => {
-          const Icon = item.icon
-          const content = (
-            <>
-              <Icon />
-              <span className="min-w-0 flex-1 truncate">{item.label}</span>
-            </>
-          )
-          return (
-            <DropdownMenuGroup key={item.id}>
-              {item.separated && <DropdownMenuSeparator />}
-              {item.href ? (
-                <MenuPrimitive.LinkItem closeOnClick render={<Link href={item.href} />} className={MENU_ITEM} data-testid={item.testId} data-site-account-item={item.id}>
-                  {content}
-                </MenuPrimitive.LinkItem>
-              ) : (
-                <DropdownMenuItem variant={item.destructive ? "destructive" : "default"} onClick={() => item.onSelect?.()} data-testid={item.testId} data-site-account-item={item.id}>
-                  {content}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuGroup>
-          )
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <HeaderPill round data-site-account-pill="">
+      <Hint label={label}>
+        <Link
+          href={href}
+          aria-label={label}
+          aria-current={current ? "page" : undefined}
+          data-site-account=""
+          data-set={current ? "" : undefined}
+          className="inline-flex size-(--shell-pill-item) shrink-0 items-center justify-center rounded-item outline-none transition-colors hover:bg-(--fill) focus-visible:ring-2 focus-visible:ring-ring data-set:bg-(--fill-strong)"
+        >
+          <Avatar size="sm" className="size-7">
+            {image ? <AvatarImage src={image} alt="" /> : null}
+            <AvatarFallback className="text-[0.6875rem] font-semibold">{initials(name, detail)}</AvatarFallback>
+          </Avatar>
+        </Link>
+      </Hint>
+    </HeaderPill>
   )
 }
 
+/** «‹ Quotes»: back one level of the navigation stack, a link to the previous page with its title. */
+function SiteBackPill({ entry, label }: { entry: SiteStackEntry; label?: string }) {
+  const Link = useShellLink()
+  return (
+    <HeaderPill data-site-back-pill="" className="min-w-0 md:order-0">
+      <Link
+        href={entry.href}
+        aria-label={label ? `${label} ${entry.title}` : undefined}
+        data-site-back=""
+        className="inline-flex h-(--shell-pill-item) min-w-0 items-center gap-1 rounded-item pr-2.75 pl-1.5 text-[0.84375rem] font-[550] whitespace-nowrap text-foreground outline-none transition-colors hover:bg-(--fill) focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ChevronLeftIcon aria-hidden className="size-4.25 shrink-0" />
+        <span className="max-w-28 truncate md:max-w-48">{entry.title}</span>
+      </Link>
+    </HeaderPill>
+  )
+}
+
+/** A part of the bar that folds away while nothing in it shows (a page the router keeps hidden still has its portal there, with `display: none`). */
+const FOLDS = "[&:not(:has(>:not([style*='display:_none'])))]:hidden"
+
 /**
- * AN APP'S OWN WEBSITE'S FRAME (owner, 2026-11-22; the content's own header, owner 2026-11-30): no bar across the
- * whole width. On the left the **sidebar** (the inner bar of Clegra's apps, `NavBar` + `NavSections`, flush to the
- * top, the left and the bottom, a hairline on its right, `--shell-sidebar` (320) on `bg-sidebar`): at its top the
- * app's tile and name (`brand`, in the 56 band), then the `sections` (the open one marked by its `active`), the
- * `footer` items and `footerExtra` pinned at the bottom. On the right the **content**: its own **header** (56, 48 on
- * a phone, on `bg-background`) with the page's name (`title`, the app's, per page) on the left and on the right the
- * site's global `actions` and the person's menu (`account`, usually a `SiteAccountMenu`); under it the **page**, the
- * only part that scrolls: the sidebar and the header stay put. The title is the page's name or its trail («Price lists ›
- * Spring list», `SiteTitle`). The page: the page's own `pageBar` (its search, filters, actions), sticky over the whole width,
- * then the page's content (`children`) with the gutter on both sides, in one of two widths: `full` (the default, the
- * whole width: lists, records with tables) or `contained` (a centred readable column, `--shell-column`: forms, settings,
- * text). Apart from the width, an optional `aside` beside the main content (`start` or `end`, sticky while the page
- * scrolls; on a phone stacked). `fill` makes the page exactly the content's height, for a page whose own part scrolls
- * inside (a list's table); otherwise the page grows and scrolls.
- *
- * Under 768 (the shell's phone width) the sidebar folds into a drawer from the left (240: the brand and a ✕ atop the
- * same entries; a pick, Esc or a click outside closes it, focus is kept inside while open) and the header shows a ☰
- * before the page's name, the person's face at its end. The layout is CSS only (`md:`), so the first HTML has no flash.
+ * THE PAGE'S CONTAINER, the frame of an app's own website (owner, 2026-11-22; the bar, owner 2026-12-02): it wraps the
+ * page. An optional **sidebar** on the left (`sidebar`: the inner bar of Clegra's apps, `NavBar` + `NavSections`, flush
+ * to the top, the left and the bottom, a hairline on its right, `--shell-sidebar` (320) on `bg-sidebar`: the app's tile
+ * and name in the 56 band, the sections, the footer); on a phone it folds into a drawer from the left (240; a pick,
+ * Esc or a click outside closes it, focus kept inside while open), opened by the ☰ that starts the bar. On the right
+ * the page, the only part that scrolls, with no header over it: at its top the page's **bar** (`bar`, `SiteBar`:
+ * the title or the search, and the actions, leading or trailing), then the page's content (`children`) with the gutter
+ * on both sides, `full` width (the default: lists, records with tables) or `contained` (a centred readable column,
+ * `--shell-column`: forms, settings, text). An optional `aside` beside the main content (`start` or `end`, sticky while
+ * the page scrolls; on a phone stacked). `fill` makes the page exactly the content's height, for a page whose own part
+ * scrolls inside (a list's table); otherwise the page grows and scrolls. No back button and no trail: the sidebar is
+ * the way back. The layout is CSS only (`md:`, 768), so the first HTML has no flash.
  *
  * The frame of the site on its own in a browser tab. Inside Clegra, Clegra draws the app's name, its rail and the
  * inner bar: there the app renders only the page, without this frame. Presentational: the app's link component is
- * `link`, every word is a prop. Needs only `@clegra/ui/styles.css` (no glass).
+ * `link`, every word is a prop. Needs `@clegra/ui/styles.css` and `glass.css` (the bar's pills).
  */
 export function SiteShell({
   link,
   accent,
-  brand,
+  sidebar,
   title,
-  label,
-  sections,
-  footer = [],
-  footerExtra,
-  actions,
-  account,
-  menuLabel,
-  closeLabel,
-  pageBar,
+  bar,
+  stack = [],
+  backLabel,
   width = "full",
   aside,
   fill = false,
-  id = "site",
   className,
   children,
 }: {
@@ -241,35 +186,25 @@ export function SiteShell({
   link?: ShellLinkComponent
   /** The app's accent (src/brand/accents.ts): the whole site takes it (`data-app-accent`). None: Clegra's blue. */
   accent?: AppAccentName
-  /** Whose site it is: atop the sidebar and atop the phone's drawer. */
-  brand: SiteBrand
-  /** The open page's name («Invoices»), or its trail on a record, at the left of the content's header: the app gives it for every page. */
-  title: SiteTitle
-  /** The sidebar's landmark name («Invoices sections»), for the `aside` and its `nav`. */
-  label: string
-  sections: NavSection[]
-  /** Pinned at the bottom of the sidebar: the app's settings. */
-  footer?: NavItem[]
-  /** Under the footer's items: a version line, a note. */
-  footerExtra?: React.ReactNode
-  /** The header's right, before the person's menu: the site's global actions (a search, a help button). */
-  actions?: React.ReactNode
-  /** The header's right end: the signed-in person's menu (`SiteAccountMenu`), or a «Sign in» link. */
-  account?: React.ReactNode
-  /** The phone's ☰ («Open menu»). */
-  menuLabel: string
-  /** The drawer's ✕ («Close»). */
-  closeLabel: string
-  /** The page's own bar (its search, filters and actions): at the top of the page, sticky, over the whole width. */
-  pageBar?: React.ReactNode
+  /** The sidebar (`SiteSidebar`). None: the page alone, no ☰. */
+  sidebar?: SiteSidebar
+  /** The open page's name («Invoices», «Invoice 2026-041»), in the bar when the page has no search: the app gives it for every page. */
+  title: string
+  /** The page's bar (`SiteBar`): the search, if the page has one, and the actions. */
+  bar?: SiteBar
+  /**
+   * The navigation stack under this page, root first (`stackOf` builds it from the app's parent resolver). Empty or
+   * none: a section's root (☰ on a phone). Otherwise the bar starts with «‹ the last entry's title», a link back one level.
+   */
+  stack?: SiteStackEntry[]
+  /** The back link's accessible name before the page's title («Back to»: «Back to Quotes»). */
+  backLabel?: string
   /** The page's width: `full` (the whole width with the gutter, the default) or `contained` (a centred readable column). */
   width?: "full" | "contained"
   /** A secondary column beside the main content, in either width. */
   aside?: SiteAside
   /** The page is exactly the content's height (its own part scrolls inside, a list's table); otherwise it grows and scrolls. */
   fill?: boolean
-  /** `data-app-bar` on the sidebar (default «site»). */
-  id?: string
   className?: string
   /** The page. */
   children: React.ReactNode
@@ -284,8 +219,11 @@ export function SiteShell({
   }, [phone])
   const tint = accent ? appAccentProps(accent) : {}
   const close = () => setOpen(false)
+  const searching = bar?.search !== undefined || bar?.searchRef !== undefined
+  const actions = bar?.actions ?? []
+  const back = stack.at(-1)
 
-  // The bar's height, for the aside to stick under it (the bar folds away on a page with nothing in it).
+  // The bar's height, for the aside to stick under it.
   const barRef = useRef<HTMLDivElement>(null)
   const [barHeight, setBarHeight] = useState(0)
   useEffect(() => {
@@ -294,7 +232,7 @@ export function SiteShell({
     const observer = new ResizeObserver(() => setBarHeight(target.offsetHeight))
     observer.observe(target)
     return () => observer.disconnect()
-  }, [aside, pageBar])
+  }, [aside])
 
   // The aside: on a phone stacked (`start` above the main content, `end` under it), from 768 up a sticky column.
   const asideColumn = aside && (
@@ -307,19 +245,20 @@ export function SiteShell({
     </aside>
   )
 
-  const bar = (place: "docked" | "sheet") => {
+  const nav = (side: SiteSidebar, place: "docked" | "sheet") => {
     const onNavigate = place === "sheet" ? close : undefined
+    const footer = side.footer ?? []
     return (
       <NavBar
-        id={id}
-        name={brand.name}
-        label={label}
+        id={side.id ?? "site"}
+        name={side.brand.name}
+        label={side.label}
         place={place}
-        band={<SiteBrandMark brand={brand} onNavigate={onNavigate} />}
+        band={<SiteBrandMark brand={side.brand} onNavigate={onNavigate} />}
         onClose={place === "sheet" ? close : undefined}
-        closeLabel={closeLabel}
+        closeLabel={side.closeLabel}
         footer={
-          footer.length > 0 || footerExtra ? (
+          footer.length > 0 || side.footerExtra ? (
             <>
               {footer.length > 0 && (
                 <ul className="flex flex-col gap-0.5">
@@ -330,56 +269,82 @@ export function SiteShell({
                   ))}
                 </ul>
               )}
-              {footerExtra}
+              {side.footerExtra}
             </>
           ) : undefined
         }
       >
-        <NavSections label={label} sections={sections} onNavigate={onNavigate} />
+        <NavSections label={side.label} sections={side.sections} onNavigate={onNavigate} />
       </NavBar>
     )
   }
+
+  // One action, drawn once: on a phone inside its side's group, from 768 up a direct item of the bar (the groups are
+  // `display: contents`) ordered as declared, after the title or the search.
+  const action = (item: SiteBarAction) => (
+    <div key={item.id} data-site-action={item.id} data-site-action-place={item.place} style={{ order: actions.indexOf(item) + 1 }} className={cn("flex shrink-0 items-center gap-2", FOLDS)}>
+      {item.content}
+    </div>
+  )
 
   // The page is not inside the drawer's dialog root: a page's own dialog is then a top-level one, with its backdrop.
   const frame = (
     <>
       <div data-site-shell="" {...tint} className={cn("flex h-svh w-full overflow-hidden bg-background text-foreground", className)}>
-        {/* The docked sidebar: flush to the top, the left and the bottom, a hairline on its right; the brand atop it. */}
-        <div data-site-sidebar="" className="hidden w-(--shell-sidebar) shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
-          {bar("docked")}
-        </div>
+        {sidebar && (
+          // The docked sidebar: flush to the top, the left and the bottom, a hairline on its right; the brand atop it.
+          <div data-site-sidebar="" className="hidden w-(--shell-sidebar) shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+            {nav(sidebar, "docked")}
+          </div>
+        )}
         <div data-site-content="" className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* The content's header: the page's name, the actions and the person; it never scrolls away. */}
-          <header data-site-header="" className="flex h-12 shrink-0 items-center gap-1.5 px-2 md:h-(--shell-sidebar-band) md:gap-2 md:px-(--shell-gutter)">
-            <Button
-              ref={menuRef}
-              size="icon-sm"
-              variant="ghost"
-              aria-label={menuLabel}
-              title={menuLabel}
-              aria-haspopup="dialog"
-              aria-controls={drawerId}
-              aria-expanded={open}
-              data-site-menu=""
-              className="md:hidden"
-              onClick={() => setOpen(true)}
-            >
-              <MenuIcon />
-            </Button>
-            <SiteTitleText title={title} />
-            {(actions || account) && (
-              <div data-site-header-end="" className="flex shrink-0 items-center gap-1.5 md:gap-2">
-                {actions}
-                {account}
-              </div>
-            )}
-          </header>
           <div data-site-main="" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            {pageBar && (
-              <div ref={barRef} data-site-bar="" className="sticky top-0 z-20 shrink-0">
-                {pageBar}
+            {/* The page's bar. A phone: three columns (leading, the title centred in the room between, trailing). From 768 up: one row, the title or the search, then every action. */}
+            <div
+              ref={barRef}
+              data-site-bar=""
+              className="sticky top-0 z-20 grid min-h-14 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 bg-background/90 px-(--shell-gutter) py-2 md:flex md:backdrop-blur-sm"
+            >
+              <div data-site-bar-leading="" className="col-start-1 flex min-w-0 items-center justify-start gap-2 md:contents">
+                {back ? (
+                  // A pushed page: back one level, in the ☰'s place on a phone, before the title from 768 up.
+                  <SiteBackPill entry={back} label={backLabel} />
+                ) : sidebar && (
+                  <HeaderPill round data-site-menu-pill="" className="md:hidden">
+                    <Hint label={sidebar.menuLabel}>
+                      <PillItem
+                        ref={menuRef}
+                        icon={<MenuIcon aria-hidden />}
+                        aria-label={sidebar.menuLabel}
+                        aria-haspopup="dialog"
+                        aria-controls={drawerId}
+                        aria-expanded={open}
+                        data-site-menu=""
+                        onClick={() => setOpen(true)}
+                      />
+                    </Hint>
+                  </HeaderPill>
+                )}
+                {actions.filter((item) => item.place === "leading").map(action)}
               </div>
-            )}
+              {searching ? (
+                // The search: from 768 up in the title's place; on a phone a bar at the bottom of the screen.
+                <div
+                  ref={bar?.searchRef}
+                  data-site-bar-search=""
+                  className="z-20 flex min-w-0 items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:bg-background/90 max-md:px-(--shell-gutter) max-md:pt-2 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur-sm md:order-0 md:mr-auto"
+                >
+                  {bar?.search}
+                </div>
+              ) : (
+                <h1 data-site-title="" className="col-start-2 min-w-0 truncate text-center text-[0.9375rem] font-semibold md:order-0 md:mr-auto md:px-1 md:text-left md:text-[1.0625rem]">
+                  {title}
+                </h1>
+              )}
+              <div role="group" aria-label={bar?.actionsLabel} data-site-bar-trailing="" className="col-start-3 flex min-w-0 items-center justify-end gap-2 md:contents">
+                {actions.filter((item) => item.place === "trailing").map(action)}
+              </div>
+            </div>
             <div
               data-site-page=""
               style={{ "--site-bar-height": `${barHeight}px` } as React.CSSProperties}
@@ -387,6 +352,8 @@ export function SiteShell({
               className={cn(
                 "flex w-full min-w-0 flex-1 flex-col gap-5 px-(--shell-gutter) pt-2",
                 fill ? "min-h-0 pb-(--shell-gutter)" : "pb-10",
+                // The phone's search bar at the bottom covers the page's end: room for it.
+                searching && "max-md:pb-20",
                 width === "contained" &&
                   (aside ? "mx-auto max-w-[calc(var(--shell-column)+var(--shell-aside)+1.25rem+2*var(--shell-gutter))]" : "mx-auto max-w-[calc(var(--shell-column)+2*var(--shell-gutter))]"),
                 aside && "md:flex-row md:items-start",
@@ -401,20 +368,22 @@ export function SiteShell({
           </div>
         </div>
       </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          side="left"
-          showCloseButton={false}
-          id={drawerId}
-          finalFocus={menuRef}
-          aria-label={label}
-          data-site-drawer=""
-          {...tint}
-          className="flex flex-col gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-60 data-[side=left]:max-w-[85vw]"
-        >
-          {bar("sheet")}
-        </SheetContent>
-      </Sheet>
+      {sidebar && (
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetContent
+            side="left"
+            showCloseButton={false}
+            id={drawerId}
+            finalFocus={menuRef}
+            aria-label={sidebar.label}
+            data-site-drawer=""
+            {...tint}
+            className="flex flex-col gap-0 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground data-[side=left]:w-60 data-[side=left]:max-w-[85vw]"
+          >
+            {nav(sidebar, "sheet")}
+          </SheetContent>
+        </Sheet>
+      )}
     </>
   )
 

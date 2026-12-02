@@ -4,6 +4,34 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.19 (2026-12-02)
+
+- **Breaking: `SiteShell` is the page's container, with a bar instead of a header** (owner, 2026-12-02). No content
+  header: the page's bar (`bar`, `SiteBar`: `{ search?, searchRef?, actions?, actionsLabel? }`) is sticky atop the
+  scrolling page with **either** the page's name (`title`, now a string, an `h1`) **or** the page's search, **plus**
+  its actions (`SiteBarAction`: `{ id, place: "leading" | "trailing", content }`). From 768 up the title or the search
+  is on the left and every action on the right in the declared order; on a phone the ☰ and the leading actions are on
+  the left, the title centred, the trailing actions on the right, and the search moves to a bar at the bottom of the
+  screen (the page keeps room for it). An action that shows nothing folds away. No trail and no back button: the
+  sidebar is the way back.
+- **Breaking: the sidebar is optional**, its props grouped in `sidebar` (`SiteSidebar`: `{ brand, label, sections,
+  footer?, footerExtra?, menuLabel, closeLabel, id? }`). Without it the page is alone and the bar has no ☰. The ☰ is a
+  round header pill (`data-site-menu-pill`, `data-site-menu`).
+- **The navigation stack, like iOS**: `stack` (`SiteStackEntry[]`, `{ title, href }`, root first) puts «‹ the previous
+  page's title» first in the bar of a pushed page (`data-site-back`; on a phone in the ☰'s place, from 768 up before
+  the title); a section's root has none. `stackOf(href, parentOf)` builds it from the app's parent resolver;
+  `backLabel` prefixes the link's accessible name. Router-agnostic: the link goes through `link`.
+- **`ActionPill` and `MorePill`** (`@clegra/ui/shell`): an action as its own pill (a link or a button, `glass` or
+  `tinted`; the words hidden on a phone, still its name) and «⋯» as a round pill with a menu of actions (links
+  through `link` or callbacks).
+- Gone: the props `brand`, `label`, `sections`, `footer`, `footerExtra`, `menuLabel`, `closeLabel`, `id` (now in
+  `sidebar`), `actions`, `account`, `pageBar`; the types `SiteTitle`, `SiteCrumb`; the hooks `data-site-header`,
+  `data-site-header-end`. New hooks `data-site-bar-leading`, `data-site-bar-search`, `data-site-bar-trailing`,
+  `data-site-action`. `SiteShell` now needs `glass.css` too (the bar's pills).
+- **Breaking: `SiteAccountPill` replaces `SiteAccountMenu`** (and `SiteAccountItem`): the person's face (the image,
+  else the initials) as a round header pill linking to their own page (`href`: who they are, their settings, signing
+  out), `label` its name and tooltip, `current` on that page (`data-site-account-pill`, `data-site-account`).
+
 ## 0.1.0-next.18 (2026-11-30)
 
 - **`SiteShell`'s title can be a record's trail** (owner, 2026-11-30): `title` is a `SiteTitle`, a string or
