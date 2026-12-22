@@ -17,7 +17,7 @@ const meta = { title: "Brand/App accents" } satisfies Meta
 export default meta
 
 function Swatch({ name, mode, tone }: { name: AppAccentName; mode: "light" | "dark"; tone: AppAccentTone }) {
-  const page = mode === "light" ? "#FFFFFF" : "#101113"
+  const page = mode === "light" ? "#FFFFFF" : "#0A0A0A"
   const ink = mode === "light" ? "#17181B" : "#ECECEE"
   return (
     <div style={{ background: page, color: ink, padding: 12, borderRadius: 14, border: "1px solid rgb(128 128 128 / 25%)", display: "grid", gap: 8, minWidth: 150 }}>

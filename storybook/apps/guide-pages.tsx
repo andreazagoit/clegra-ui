@@ -99,7 +99,7 @@ import { hostContextFor } from "@clegra/ui/frame"
 
 const look = hostContextFor({ mode: "dark", textScale: 1.15, locale: "en-GB", os: "ios" })
 // → { theme: "dark",
-//     styles: { variables: { "--color-background-primary": "#101113", …, "--clegra-primary": "#2D4BEE", … } },
+//     styles: { variables: { "--color-background-primary": "#0A0A0A", …, "--clegra-primary": "#2D4BEE", … } },
 //     locale: "en-GB", platform: "mobile",
 //     _meta: { [CLEGRA_UI_META_KEY]: { textScale: 1.15, os: "ios" } } }
 // Merge it into the ui/initialize result's hostContext; send it again with

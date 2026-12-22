@@ -54,7 +54,7 @@ export const light = {
 export type Colors = typeof light
 
 export const dark: Colors = {
-  background: "#101113",
+  background: "#0A0A0A",
   foreground: "#ECECEE",
   card: "#18191C",
   popover: "#18191C",

@@ -4,6 +4,11 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.21 (2026-12-22)
+
+- **The dark ground is black again** (owner, 2026-12-22): `--palette-neutral-950` and the tokens' `dark.background` are
+  `#0A0A0A` (they were `#101113` in next.20). Cards, panels, fields and menus keep their greys.
+
 ## 0.1.0-next.20 (2026-12-22)
 
 - **A sober look: the same shapes, less effect** (owner, 2026-12-22, «Vetro sobrio»). Colour stays on the action that

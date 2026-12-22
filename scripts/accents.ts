@@ -22,7 +22,7 @@ export function accentsSvg(): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="150" viewBox="0 0 ${width} 150" font-family="Inter, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">`,
     `<title>The apps' accents: ${APP_ACCENT_NAMES.join(", ")}, in light (above) and dark (below)</title>`,
-    `<rect width="${width}" height="75" fill="#FFFFFF"/><rect y="75" width="${width}" height="75" fill="#101113"/>`,
+    `<rect width="${width}" height="75" fill="#FFFFFF"/><rect y="75" width="${width}" height="75" fill="#0A0A0A"/>`,
     ...rows,
     "</svg>",
     "",
