@@ -34,7 +34,7 @@ export function ComponentPage({ name }: { name: string }) {
       <Section title="Do and don't">
         <DoDont doThis={doc.doThis} dont={doc.dont} />
       </Section>
-      <Section title="Example" lead="Copy, paste, change the words. UI copy is Italian.">
+      <Section title="Example" lead="Copy, paste, change the words. UI copy comes from your translations, in the person's language.">
         <Code>{doc.example}</Code>
       </Section>
       <Section title="Accessibility">

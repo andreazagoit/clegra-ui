@@ -120,6 +120,7 @@ function CodeBlockCopyButton({
           navigator.clipboard
             .writeText(value)
             .then(() => setCopied(true))
+            // best-effort: a refused clipboard leaves the copy icon (no tick), which is how the person sees nothing was copied.
             .catch(() => {})
         }}
         {...props}

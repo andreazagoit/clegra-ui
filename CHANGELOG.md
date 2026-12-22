@@ -4,6 +4,58 @@
 Until this repository existed the library was the `ui` entry of the unscoped package that preceded `@clegra/sdk`; its
 history is kept here.
 
+## 0.1.0-next.20 (2026-12-22)
+
+- **A sober look: the same shapes, less effect** (owner, 2026-12-22, «Vetro sobrio»). Colour stays on the action that
+  decides.
+  - Selected controls (`selected`, a set `PillItem`, segments, tabs, pressed toggles) are one neutral grey in every app:
+    `--selected`, `--on-selected`; a menu's highlighted row is `--fill-strong`. Breaking: they were the accent's glass fill.
+  - `Bubble`'s `default` is neutral like `muted`: `--bubble`, web and React Native (`light.bubble`, `selected` and
+    `onSelected` in `@clegra/ui/tokens`). Breaking: text you colour for a primary bubble must become the foreground.
+  - `--yes` and `--highlight` are Clegra's blue with white, with no edge; Arancio leaves the theme and stays the brand's
+    (`--palette-accent`).
+  - No decorative light or shadow: `.glass-fill` is flat (breaking: `--glass-fill-edge` is gone); Tailwind's `shadow-*` are
+    the theme's two; glass is more opaque, less saturated, with a 1 px edge.
+  - Calmer greys (`--palette-neutral-*`; new steps 150, 700, 750, 925, `ink` for text on light, `frost` for text on dark;
+    950 is the dark ground only), calmer status colours, fields with a clear edge and a stronger focus;
+    a field inside a `composer` or an input group draws no edge of its own.
+  - Lighter type: `font-semibold` 550, `font-bold` 600, in a frame's style variables too; Lucide's line 1.6 (`--icon-stroke`).
+  - An empty checkbox, radio, questionnaire mark and a switch that is off have a clear edge, at least 3:1 on every ground
+    (`--control-edge`, now one grey for light and dark), web and React Native (`controlEdge`, `field` in the tokens): they no
+    longer read as disabled. Fixed: a disabled `Checkbox` or `RadioGroupItem` on the web looked like an active one; it is
+    at half strength.
+- **The glass fill is one opaque colour** (owner, 2026-12-22): an app's icon and its primary button are the same colour on
+  screen, on every ground, in light and dark. `.glass-fill` (primary buttons, solid badges, tinted pills) no longer lets
+  10% of the ground through and has no blur behind it. Breaking: `--glass-fill-share` is gone.
+- **Calmer accents, white on every one but yellow** (owner, 2026-12-22): `indigo`, `purple`, `pink`, `red`, `orange`,
+  `green`, `teal` and `gray` have one fill for light and dark with white on it (`orange`, and in dark `green` and `teal`,
+  carried black), as light as white at 4.5:1 allows; as text on a light page each is a shade deeper than its fill.
+  `yellow` keeps black: dark enough for white it is an olive brown. New text tints in dark; every pair stays WCAG AA
+  (`accents.test.ts`).
+- **`AppIconImage` is flat**: the hairline edge stays, the light along its top is gone.
+- **Fixed: the arrow keys move between the days of `Calendar`.** `CalendarDayButton` never gave its button the ref it
+  focuses, so the focused day changed without the focus following it.
+- **Docs.** The guide no longer describes an app's pages shown inside Clegra: Clegra opens an app's own site in the
+  person's browser.
+- **Neutral fields and columns.** Every input, textarea, input group, select trigger and `[data-slot="composer"]`
+  takes a neutral ground and edge (`--field`, `--field-stroke`; focused `--field-focus`),
+  never an app's tint (glass.css «THE FIELD»). A column marked `data-app-column` drops the app's accent roles to the
+  text's own colours (glass.css «AN APP'S COLUMN»).
+- **Breaking: English is the default locale.** The record renderer's own words (`RecordWordsProvider`'s default)
+  and the states' words (`stateMessage`'s default) are English: `ENGLISH_RECORD_WORDS`, `ENGLISH_STATE_WORDS`; the
+  Italian ones ship as `ITALIAN_RECORD_WORDS` and `ITALIAN_STATE_WORDS` for a host to give for an Italian person.
+  Amounts, numbers and dates of a record follow a locale: `derive(…, { locale })`, `format(…, locale)`,
+  `contactTime(…, now, locale)`, `en-GB` by default (`DEFAULT_RECORD_LOCALE`; they were always `it-IT`). A frame's
+  default locale (`DEFAULT_THEME`, `hostContextFor`) is `en-GB`. The native components' accessibility labels are
+  English («Close», «Loading»), like the web ones.
+- The example app of the records and the Storybook is «Shipments» in English: its ids are `shipments_*`
+  (`shipments_search`, `shipments_notify_customer`…, permissions `shipments.view`, `shipments.prices`, resources
+  `ui://shipments/…`), and every invented example (stories, docs, the guide) is English.
+- The code block's copy button says why a refused clipboard is not an error (the icon stays, no tick).
+
+- Removed: unused internal code (a test fixture's `columns`, unused type imports of the React Native components);
+  the package's exports are unchanged.
+
 ## 0.1.0-next.19 (2026-12-02)
 
 - **Breaking: `SiteShell` is the page's container, with a bar instead of a header** (owner, 2026-12-02). No content

@@ -34,7 +34,7 @@ export function dialogContentFor(look: SheetLook) {
             {showCloseButton ? (
               <HStack modifiers={[padding({ top: 12, trailing: 12 })]}>
                 <Spacer />
-                <Button label="Chiudi" systemImage="xmark" onPress={() => dialog.setOpen(false)} modifiers={[buttonStyle("bordered"), iconOnly, tint("gray")]} />
+                <Button label="Close" systemImage="xmark" onPress={() => dialog.setOpen(false)} modifiers={[buttonStyle("bordered"), iconOnly, tint("gray")]} />
               </HStack>
             ) : null}
             <RNHostView matchContents>

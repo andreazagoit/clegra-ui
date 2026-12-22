@@ -24,16 +24,6 @@ export function contrast(a: string, b: string) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
 
-/** The glass fill's share of the accent (glass.css «THE GLASS FILL»: color-mix(… var(--glass-fill) 90%, transparent)). */
-const GLASS_FILL = 0.9
-
-/** An opaque #RRGGBB at `share` over an opaque ground, as #RRGGBB. */
-function over(fill: string, ground: string, share: number) {
-  const channels = (hex: string) => [16, 8, 0].map((shift) => (parseInt(hex.slice(1), 16) >> shift) & 255)
-  const [f, g] = [channels(fill), channels(ground)]
-  return `#${f.map((v, i) => Math.round(v * share + g[i]! * (1 - share)).toString(16).padStart(2, "0")).join("")}`
-}
-
 /** The grounds an app's text and controls sit on, per mode (the theme's background, card and muted fills). */
 const GROUNDS = {
   light: { background: light.background, card: light.card, muted: light.muted, sidebar: light.sidebar },
@@ -52,9 +42,6 @@ test("every accent meets WCAG AA in light and dark", () => {
       for (const [ground, colour] of Object.entries(GROUNDS[mode])) {
         const ratio = contrast(tone.text, colour)
         assert.ok(ratio >= 4.5, `${at}: the accent as text on ${ground} is ${ratio.toFixed(2)}:1`)
-        // The glass fill (glass.css): the accent at 90% over what is behind it, and its foreground on that.
-        const glass = contrast(tone.foreground, over(tone.accent, colour, GLASS_FILL))
-        assert.ok(glass >= 4.5, `${at}: the foreground on the glass fill over ${ground} is ${glass.toFixed(2)}:1`)
       }
       const control = contrast(tone.accent, page.background)
       assert.ok(control >= 3, `${at}: the accent's fill against the background is ${control.toFixed(2)}:1 (a control needs 3:1)`)
@@ -62,6 +49,36 @@ test("every accent meets WCAG AA in light and dark", () => {
     }
   }
   if (process.env.ACCENTS_TABLE) console.log(rows.join("\n"))
+})
+
+test("text on the neutral states meets WCAG AA: a selected control, a message's bubble", () => {
+  for (const [mode, c] of Object.entries({ light, dark })) {
+    for (const [what, text, ground] of [["selected", c.onSelected, c.selected], ["bubble", c.foreground, c.bubble], ["bubble's secondary", c.mutedForeground, c.bubble], ["«sì»", c.onYes, c.yes]] as const)
+      assert.ok(contrast(text, ground) >= 4.5, `${mode} ${what}: ${contrast(text, ground).toFixed(2)}:1`)
+  }
+})
+
+test("an empty checkbox, radio or switch has an edge of 3:1 on every ground", () => {
+  for (const [mode, c] of Object.entries({ light, dark }))
+    for (const ground of ["background", "card", "panel", "muted", "field"] as const)
+      assert.ok(contrast(c.controlEdge, c[ground]) >= 3, `${mode} on ${ground}: ${contrast(c.controlEdge, c[ground]).toFixed(2)}:1`)
+})
+
+test("every accent but yellow carries white on one fill, in light and dark: the app's icon and its button match", () => {
+  for (const name of APP_ACCENT_NAMES) {
+    const { light: day, dark: night } = appAccentColors[name]
+    const one = day.accent === night.accent && day.foreground === "#FFFFFF" && night.foreground === "#FFFFFF"
+    assert.equal(one, name !== "yellow", name)
+  }
+})
+
+test("the glass fill is one opaque colour, with nothing over it (theme.css)", () => {
+  const css = readFileSync(new URL("./theme.css", import.meta.url), "utf8")
+  const recipe = /\n\.glass-fill,\n[^{]+\{([^}]+)\}/.exec(css)?.[1]
+  assert.ok(recipe, "theme.css has the recipe")
+  assert.match(recipe, /background-color: var\(--glass-fill, var\(--primary\)\);/)
+  assert.match(recipe, /box-shadow: none;/)
+  assert.doesNotMatch(recipe, /color-mix|transparent\)|backdrop-filter|background-image|gradient|opacity/)
 })
 
 test("blue is Clegra's blue, and the default", () => {
@@ -81,7 +98,7 @@ test("the palette is closed: names only, absent is blue, anything else an error"
   assert.equal(appAccentOf(undefined), "blue")
   assert.equal(appAccentOf("teal"), "teal")
   assert.throws(() => appAccentOf("#00FF00"), /is not one of blue, indigo/)
-  assert.deepEqual(appAccentVariables("red", "dark"), { "--app-accent": "#E0302F", "--app-accent-foreground": "#FFFFFF", "--app-accent-text": "#FCA5A5" })
+  assert.deepEqual(appAccentVariables("red", "dark"), { "--app-accent": "#CD4945", "--app-accent-foreground": "#FFFFFF", "--app-accent-text": "#FFA099" })
 })
 
 /** @clegra/sdk's sources beside this package: where both are developed together, not in this package's own repository. */
@@ -107,13 +124,4 @@ test("the stylesheet scopes every accent in light and dark and maps the app's co
   // The status colours are never the accent's.
   assert.doesNotMatch(css, /--(destructive|success|warning):/)
   assert.match(readFileSync(new URL("./theme.css", import.meta.url), "utf8"), /@import "\.\/accents\.css";/)
-})
-
-test("the SDK's manifest names the same palette (@clegra/sdk spec/src/protocol.ts APP_ACCENTS)", withSdk, () => {
-  // A repository check only: the SDK must not depend on this package, so it writes the names itself.
-  const sdk = readFileSync(new URL("spec/src/protocol.ts", SDK), "utf8")
-  const list = /export const APP_ACCENTS = \[([^\]]*)\] as const/.exec(sdk)
-  assert.ok(list, "APP_ACCENTS is not in the SDK's protocol.ts")
-  assert.deepEqual(JSON.parse(`[${list[1]}]`), [...APP_ACCENT_NAMES])
-  assert.match(sdk, /export const DEFAULT_APP_ACCENT[^=]*= "blue"/)
 })

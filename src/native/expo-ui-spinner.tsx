@@ -11,7 +11,7 @@ export function Spinner({ className }: { className?: string }) {
   const parsed = useTw(className)
   return (
     <ExpoHost matchContents>
-      <ProgressView modifiers={[tint(parsed.icon?.color ?? colors.mutedForeground), accessibilityLabel("Caricamento")]} />
+      <ProgressView modifiers={[tint(parsed.icon?.color ?? colors.mutedForeground), accessibilityLabel("Loading")]} />
     </ExpoHost>
   )
 }

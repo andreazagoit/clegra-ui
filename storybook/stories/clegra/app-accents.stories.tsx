@@ -9,7 +9,7 @@ import { Switch } from "@clegra/ui/components/switch"
 
 /**
  * The apps' accents (src/brand/accents.ts): every app has its own tint, like Apple's apps, one of ten names. Each
- * swatch shows the fill with its foreground (also every selected state's) and the accent as text, in light and dark; below, the
+ * swatch shows the fill with its foreground and the accent as text, in light and dark; below, the
  * same controls inside `<AppAccent>` for each name (the toolbar's theme switches the mode). Every pair is WCAG AA
  * (src/brand/accents.test.ts).
  */
@@ -17,8 +17,8 @@ const meta = { title: "Brand/App accents" } satisfies Meta
 export default meta
 
 function Swatch({ name, mode, tone }: { name: AppAccentName; mode: "light" | "dark"; tone: AppAccentTone }) {
-  const page = mode === "light" ? "#FFFFFF" : "#0A0A0A"
-  const ink = mode === "light" ? "#0A0A0A" : "#FAFAFA"
+  const page = mode === "light" ? "#FFFFFF" : "#101113"
+  const ink = mode === "light" ? "#17181B" : "#ECECEE"
   return (
     <div style={{ background: page, color: ink, padding: 12, borderRadius: 14, border: "1px solid rgb(128 128 128 / 25%)", display: "grid", gap: 8, minWidth: 150 }}>
       <div style={{ font: "600 12px/1 Inter, sans-serif", opacity: 0.7 }}>
@@ -49,12 +49,12 @@ export const InAnApp: StoryObj = {
       {APP_ACCENT_NAMES.map((name) => (
         <AppAccent key={name} accent={name} className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
           <span className="w-16 text-sm font-medium">{name}</span>
-          <Button>Salva</Button>
-          <Button variant="link">Apri</Button>
+          <Button>Save</Button>
+          <Button variant="link">Open</Button>
           <Switch defaultChecked aria-label={`${name} switch`} />
           <Checkbox defaultChecked aria-label={`${name} checkbox`} />
           <Progress value={60} className="w-32" />
-          <span className="selected rounded-full px-2.5 py-1 text-sm font-semibold">Selezionato</span>
+          <span className="selected rounded-full px-2.5 py-1 text-sm font-semibold">Selected</span>
           <input aria-label={`${name} focus`} className="h-8 rounded-md border px-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50" defaultValue="Focus" />
         </AppAccent>
       ))}

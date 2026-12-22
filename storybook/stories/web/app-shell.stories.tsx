@@ -23,9 +23,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 /**
  * The client's frame (client's shell, brand/theme.css): the
- * sidebar is the theme's near-white column (Notte superficie in dark), the
+ * sidebar is the theme's near-white column (the Notte surface in dark), the
  * open item a neutral fill with its words and icon in Blu; the primary
- * buttons in Blu, the accent (Arancio) only for counts and the «sì». A company's
+ * buttons in Blu, the accent (Arancio) only for counts and the «yes». A company's
  * account and a personal one have the same colours; only what is in it differs.
  */
 const meta = {
@@ -35,19 +35,19 @@ const meta = {
 export default meta
 
 const chats = [
-  { title: "Bruno Ferri", when: "5 nov, 18:10", unread: 5 },
-  { title: "Pulizia preventivi in bozza", when: "5 nov, 18:02" },
-  { title: "Ordini da evadere questa settimana", when: "4 nov, 18:02" },
-  { title: "Carla Moretti", when: "4 nov, 12:02", unread: 1 },
+  { title: "Ben Foster", when: "5 Nov, 18:10", unread: 5 },
+  { title: "Clean up draft quotes", when: "5 Nov, 18:02" },
+  { title: "Orders to ship this week", when: "4 Nov, 18:02" },
+  { title: "Chloe Morgan", when: "4 Nov, 12:02", unread: 1 },
 ]
 
 function Shell({ personal }: { personal: boolean }) {
   const areas: { icon: LucideIcon; label: string; active?: boolean; count?: number }[] = personal
-    ? [{ icon: MessagesSquareIcon, label: "Chat", active: true }, { icon: LayoutGridIcon, label: "Applicazioni" }]
+    ? [{ icon: MessagesSquareIcon, label: "Chat", active: true }, { icon: LayoutGridIcon, label: "Apps" }]
     : [
-        { icon: LayoutGridIcon, label: "Panoramica" },
+        { icon: LayoutGridIcon, label: "Overview" },
         { icon: MessagesSquareIcon, label: "Chat", active: true, count: 2 },
-        { icon: MailIcon, label: "Posta", count: 2 },
+        { icon: MailIcon, label: "Mail", count: 2 },
       ]
   return (
     // Out of the preview's padding: the frame is the whole window.
@@ -62,8 +62,8 @@ function Shell({ personal }: { personal: boolean }) {
                     {personal ? "P" : "A"}
                   </span>
                   <span className="grid min-w-0 flex-1 text-left leading-tight">
-                    <span className="truncate text-sm font-semibold">{personal ? "Personale" : "Azienda Prova"}</span>
-                    <span className="truncate text-xs text-muted-foreground">Collegato</span>
+                    <span className="truncate text-sm font-semibold">{personal ? "Personal" : "Test Company"}</span>
+                    <span className="truncate text-xs text-muted-foreground">Connected</span>
                   </span>
                   <ChevronsUpDownIcon className="ml-auto text-sidebar-foreground/70" />
                 </SidebarMenuButton>
@@ -73,12 +73,12 @@ function Shell({ personal }: { personal: boolean }) {
               <InputGroupAddon>
                 <SearchIcon />
               </InputGroupAddon>
-              <InputGroupInput readOnly placeholder="Cerca…" aria-label="Cerca ovunque" />
+              <InputGroupInput readOnly placeholder="Search…" aria-label="Search everywhere" />
             </InputGroup>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              {!personal && <SidebarGroupLabel>Lavoro</SidebarGroupLabel>}
+              {!personal && <SidebarGroupLabel>Work</SidebarGroupLabel>}
               <SidebarGroupContent>
                 <SidebarMenu>
                   {areas.map((area) => (
@@ -99,13 +99,13 @@ function Shell({ personal }: { personal: boolean }) {
             </SidebarGroup>
             {!personal && (
               <SidebarGroup>
-                <SidebarGroupLabel>Gestionale</SidebarGroupLabel>
+                <SidebarGroupLabel>ERP</SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {[
-                      { icon: FileTextIcon, label: "Preventivi" },
-                      { icon: PackageIcon, label: "Ordini" },
-                      { icon: UsersIcon, label: "Clienti" },
+                      { icon: FileTextIcon, label: "Quotes" },
+                      { icon: PackageIcon, label: "Orders" },
+                      { icon: UsersIcon, label: "Customers" },
                     ].map((area) => (
                       <SidebarMenuItem key={area.label}>
                         <SidebarMenuButton>
@@ -127,8 +127,8 @@ function Shell({ personal }: { personal: boolean }) {
                     <AvatarFallback className="rounded-lg">{personal ? "P" : "AR"}</AvatarFallback>
                   </Avatar>
                   <span className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{personal ? "Paola" : "Ada Rinaldi"}</span>
-                    <span className="truncate text-xs text-muted-foreground">{personal ? "paola@demo.test" : "admin@prova.test"}</span>
+                    <span className="truncate font-medium">{personal ? "Paige" : "Ada Reed"}</span>
+                    <span className="truncate text-xs text-muted-foreground">{personal ? "paige@demo.test" : "admin@test-company.test"}</span>
                   </span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -140,7 +140,7 @@ function Shell({ personal }: { personal: boolean }) {
         <div className="flex h-svh w-(--sidebar-width) shrink-0 flex-col overflow-hidden border-r bg-sidebar">
           <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
             <span className="text-sm font-medium">Chat</span>
-            <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="Nuova chat">
+            <Button size="icon-sm" variant="ghost" className="ml-auto" aria-label="New chat">
               <PlusIcon />
             </Button>
           </div>
@@ -158,31 +158,31 @@ function Shell({ personal }: { personal: boolean }) {
         <div className="flex h-svh min-w-0 flex-1 flex-col bg-background">
           <header className="flex h-12 shrink-0 items-center gap-2 border-b px-6">
             <Button size="sm" variant="outline">
-              Indietro
+              Back
             </Button>
             <Button size="sm" className="btn-yes ml-auto">
-              Sì, invia
+              Yes, send
             </Button>
           </header>
           <div className="flex flex-col gap-4 overflow-y-auto p-6">
             <Card>
               <CardHeader>
-                <CardTitle>Preventivi 2026</CardTitle>
-                <CardDescription>Letti dal gestionale, in diretta.</CardDescription>
+                <CardTitle>Quotes 2026</CardTitle>
+                <CardDescription>Read live from the ERP.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Numero</TableHead>
-                      <TableHead>Cliente</TableHead>
-                      <TableHead className="text-right">Totale</TableHead>
+                      <TableHead>Number</TableHead>
+                      <TableHead>Customer</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {[
-                      ["2026-001", "Birrificio Nuvola Srl", "567,44 €"],
-                      ["2026-002", "Vivaio Germoglio Srl", "65,50 €"],
+                      ["2026-001", "Cloudberry Brewing Ltd", "€567.44"],
+                      ["2026-002", "Sprout Garden Centre Ltd", "€65.50"],
                     ].map(([n, c, t]) => (
                       <TableRow key={n}>
                         <TableCell>{n}</TableCell>

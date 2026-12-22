@@ -50,7 +50,7 @@ export function IntroductionPage() {
       </Section>
       <Section title="The look is not yours to set">
         <DoDont
-          doThis={["Use the tokens: `bg-background`, `text-muted-foreground`, `var(--primary)`.", "One palette for every account (blue and orange): let the person pick light or dark and the text size.", "Write UI copy in Italian, plain, «tu» form."]}
+          doThis={["Use the tokens: `bg-background`, `text-muted-foreground`, `var(--primary)`.", "One palette for every account (blue and orange): let the person pick light or dark and the text size.", "Write UI copy in plain words, speaking to the person as «you», in each language you ship."]}
           dont={["No second accent: each scheme has exactly one, and it is Clegra's.", "No fake system UI: no sidebar, no header, no Clegra dialogs, no assistant bubbles drawn by you.", "No fixed colours, no fixed pixel font sizes, no fixed frame heights."]}
         />
       </Section>
@@ -68,15 +68,15 @@ function View() {
   const { mode, scheme, locale } = useClegraTheme()
   return (
     <main style={{ padding: "1rem" }}>
-      <Button onClick={() => host.request("tools/call", { name: "spedizioni_refresh", arguments: {} })}>
-        Aggiorna
+      <Button onClick={() => host.request("tools/call", { name: "shipments_refresh", arguments: {} })}>
+        Refresh
       </Button>
     </main>
   )
 }
 
 createRoot(document.getElementById("root")!).render(
-  <ClegraProvider appInfo={{ name: "spedizioni-map", version: "1.0.0" }}>
+  <ClegraProvider appInfo={{ name: "shipments-map", version: "1.0.0" }}>
     <View />
   </ClegraProvider>,
 )`
@@ -85,7 +85,7 @@ const WITH_EXT_APPS = `// With the official MCP Apps client owning the bridge: p
 import { App } from "@modelcontextprotocol/ext-apps"
 import { ClegraProvider } from "@clegra/ui/frame"
 
-const app = new App({ name: "spedizioni-map", version: "1.0.0" })
+const app = new App({ name: "shipments-map", version: "1.0.0" })
 await app.connect()
 
 function Root() {
@@ -97,10 +97,10 @@ function Root() {
 const HOST = `// HOST SIDE (Clegra's shell): the look as standard host-context fields.
 import { hostContextFor } from "@clegra/ui/frame"
 
-const look = hostContextFor({ mode: "dark", textScale: 1.15, locale: "it-IT", os: "ios" })
+const look = hostContextFor({ mode: "dark", textScale: 1.15, locale: "en-GB", os: "ios" })
 // → { theme: "dark",
-//     styles: { variables: { "--color-background-primary": "#0A0A0A", …, "--clegra-primary": "#2D4BEE", … } },
-//     locale: "it-IT", platform: "mobile",
+//     styles: { variables: { "--color-background-primary": "#101113", …, "--clegra-primary": "#2D4BEE", … } },
+//     locale: "en-GB", platform: "mobile",
 //     _meta: { [CLEGRA_UI_META_KEY]: { textScale: 1.15, os: "ios" } } }
 // Merge it into the ui/initialize result's hostContext; send it again with
 // ui/notifications/host-context-changed whenever the look changes.`
@@ -111,18 +111,18 @@ function Inside() {
     <Card className="max-w-sm">
       <CardHeader>
         <CardTitle>SP-2026-0481</CardTitle>
-        <CardDescription>Rossi Srl · Verona</CardDescription>
+        <CardDescription>Northwind Ltd · Riverton</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
-        <Badge variant="outline">In viaggio</Badge>
+        <Badge variant="outline">In transit</Badge>
         <span className="text-sm text-muted-foreground">
           {theme.mode} · {theme.locale} · ×{theme.textScale}
         </span>
       </CardContent>
       <CardFooter className="gap-2">
-        <Button size="sm">Avvisa il cliente</Button>
+        <Button size="sm">Notify the customer</Button>
         <Button size="sm" variant="outline">
-          Riprogramma
+          Reschedule
         </Button>
       </CardFooter>
     </Card>

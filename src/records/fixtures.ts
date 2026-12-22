@@ -1,16 +1,16 @@
 // The records' test fixtures: an invented app's shipments (no real company, person or place).
-import type { Column, Data, ArtifactType, Labels } from "./derive"
+import type { Data, ArtifactType, Labels } from "./derive"
 
-/** The catalogue's example application: «Spedizioni», a courier's shipments. Italian copy, as people see it. */
+/** The catalogue's example application: «Shipments», a courier's shipments. Invented copy, as people see it. */
 export const labels: Labels = {
-  shipmentStatus: { in_transit: "In viaggio", delivered: "Consegnata", delayed: "In ritardo", preparing: "In preparazione" },
+  shipmentStatus: { in_transit: "In transit", delivered: "Delivered", delayed: "Delayed", preparing: "Preparing" },
 }
 
 export const shipment: ArtifactType = {
   id: "shipment",
-  name: "Spedizione",
-  plural: "Spedizioni",
-  app: "Spedizioni",
+  name: "Shipment",
+  plural: "Shipments",
+  app: "Shipments",
   roles: {
     title: "{tracking} · {customer}",
     subtitle: "{destination}",
@@ -18,27 +18,27 @@ export const shipment: ArtifactType = {
     amount: { field: "cost" },
     date: { field: "eta" },
     person: { field: "owner" },
-    quantity: { field: "parcels", unit: "colli" },
+    quantity: { field: "parcels", unit: "parcels" },
     place: { field: "destination" },
     progress: { field: "progress" },
   },
   fields: [
-    { field: "carrier", label: "Corriere" },
-    { field: "weight", label: "Peso (kg)", format: "number" },
-    { field: "service", label: "Servizio" },
-    { field: "shipped", label: "Partita il", format: "date" },
-    { field: "insured", label: "Assicurata", format: "money" },
-    { field: "reference", label: "Riferimento" },
+    { field: "carrier", label: "Carrier" },
+    { field: "weight", label: "Weight (kg)", format: "number" },
+    { field: "service", label: "Service" },
+    { field: "shipped", label: "Shipped on", format: "date" },
+    { field: "insured", label: "Insured for", format: "money" },
+    { field: "reference", label: "Reference" },
   ],
   groups: [
-    { title: "Consegna", fields: [{ field: "destination", label: "Destinazione" }, { field: "eta", label: "Consegna prevista", format: "date" }, { field: "service", label: "Servizio" }] },
-    { title: "Collo", fields: [{ field: "parcels", label: "Colli", format: "number" }, { field: "weight", label: "Peso (kg)", format: "number" }, { field: "insured", label: "Assicurata", format: "money" }] },
+    { title: "Delivery", fields: [{ field: "destination", label: "Destination" }, { field: "eta", label: "Expected delivery", format: "date" }, { field: "service", label: "Service" }] },
+    { title: "Parcels", fields: [{ field: "parcels", label: "Parcels", format: "number" }, { field: "weight", label: "Weight (kg)", format: "number" }, { field: "insured", label: "Insured for", format: "money" }] },
   ],
-  summary: "Spedizione {tracking} per {customer}: {statusWord}, consegna prevista il {etaWord}.",
+  summary: "Shipment {tracking} for {customer}: {statusWord}, expected delivery on {etaWord}.",
   actions: [
-    { id: "open", label: "Apri in Spedizioni", page: "shipment" },
-    { id: "notify", label: "Avvisa il cliente", action: "spedizioni_notify_customer" },
-    { id: "reschedule", label: "Riprogramma", action: "spedizioni_reschedule" },
+    { id: "open", label: "Open in Shipments", page: "shipment" },
+    { id: "notify", label: "Notify the customer", action: "shipments_notify_customer" },
+    { id: "reschedule", label: "Reschedule", action: "shipments_reschedule" },
   ],
 }
 
@@ -50,31 +50,21 @@ const row = (tracking: string, customer: string, destination: string, status: st
   statusWord: labels.shipmentStatus![status]!.toLowerCase(),
   cost,
   eta,
-  etaWord: new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(eta)),
+  etaWord: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(eta)),
   parcels,
   progress,
   owner,
-  carrier: "Corriere Nord",
+  carrier: "North Express",
   weight: parcels * 6.5,
-  service: "Espresso 24h",
+  service: "Express 24h",
   shipped: "2026-11-09",
   insured: 500,
   reference: `ORD-${tracking.slice(-3)}`,
 })
 
 export const shipments: Data[] = [
-  row("SP-2026-0481", "Rossi Srl", "Verona", "in_transit", 48.5, "2026-11-12", 3, 0.6, "Marta Bianchi"),
-  row("SP-2026-0480", "Bianchi Spa", "Bologna", "delivered", 22, "2026-11-10", 1, 1, "Luca Verdi"),
-  row("SP-2026-0479", "Verdi & C.", "Torino", "delayed", 131.2, "2026-11-11", 8, 0.4, "Marta Bianchi"),
-  row("SP-2026-0478", "Neri Snc", "Padova", "preparing", 17.9, "2026-11-14", 2, 0.1, "Luca Verdi"),
+  row("SP-2026-0481", "Northwind Ltd", "Riverton", "in_transit", 48.5, "2026-11-12", 3, 0.6, "Emma Carter"),
+  row("SP-2026-0480", "Bluebell Inc", "Oakfield", "delivered", 22, "2026-11-10", 1, 1, "Liam Brooks"),
+  row("SP-2026-0479", "Greenleaf & Co", "Millbrook", "delayed", 131.2, "2026-11-11", 8, 0.4, "Emma Carter"),
+  row("SP-2026-0478", "Stonebridge Ltd", "Lakeside", "preparing", 17.9, "2026-11-14", 2, 0.1, "Liam Brooks"),
 ]
-
-/** The columns of the page views' examples. */
-export const columns: Column[] = [
-  { field: "tracking", label: "Numero" },
-  { field: "customer", label: "Cliente" },
-  { field: "status", label: "Stato", format: "badge", labels: "shipmentStatus" },
-  { field: "eta", label: "Consegna", format: "date" },
-  { field: "cost", label: "Costo", format: "money" },
-]
-

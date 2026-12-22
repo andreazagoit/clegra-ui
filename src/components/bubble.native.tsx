@@ -14,9 +14,9 @@ const BubbleContext = createContext<{ variant: BubbleVariant; align: "start" | "
 const tinted = { light: "#f5d8ff", dark: "#372051" }
 
 const looks: Record<BubbleVariant, string> = {
-  default: "bg-primary text-primary-foreground",
+  default: "bg-bubble text-foreground",
   secondary: "bg-secondary text-secondary-foreground",
-  muted: "bg-muted",
+  muted: "bg-bubble text-foreground",
   tinted: "text-foreground",
   outline: "border-border bg-background",
   ghost: "rounded-none bg-transparent",

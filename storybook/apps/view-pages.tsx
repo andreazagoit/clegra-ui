@@ -42,14 +42,14 @@ export const TableViewPage = () => (
     lead="Rows and columns from a read action: the default for anything people scan, search and open."
     limits="1 to 20 columns."
     options={[SOURCE, ["columns", "Column[]", "`{ field, label, format?, labels? }`. Formats: text, number, money, date, badge, link."], ["rowLink", "string", "A page's path with row fields in braces: `/shipments/{tracking}`. The first column becomes the link."], ["search", "boolean", "A search box above the table; what is typed reaches the action as `query`."]]}
-    example={`{ type: "table", source: { action: "spedizioni_search", rows: "rows" }, search: true,
+    example={`{ type: "table", source: { action: "shipments_search", rows: "rows" }, search: true,
   rowLink: "/shipments/{tracking}",
   columns: [
-    { field: "tracking", label: "Numero" },
-    { field: "customer", label: "Cliente" },
-    { field: "status", label: "Stato", format: "badge", labels: "shipmentStatus" },
-    { field: "eta", label: "Consegna", format: "date" },
-    { field: "cost", label: "Costo", format: "money" },
+    { field: "tracking", label: "Number" },
+    { field: "customer", label: "Customer" },
+    { field: "status", label: "Status", format: "badge", labels: "shipmentStatus" },
+    { field: "eta", label: "Delivery", format: "date" },
+    { field: "cost", label: "Cost", format: "money" },
   ] }`}
     render={(kit, device) =>
       device === "iphone" ? (
@@ -72,7 +72,7 @@ export const TableViewPage = () => (
     }
     doThis={["Put the column people recognise a row by first: it is the link and, on iPhone, the row's title.", "Add `search` when the action can filter: people expect to type.", "Use `badge` with `labels` for states."]}
     dont={["Don't exceed 6 or 7 columns for everyday use: beyond that the iPad drops the last ones into the detail.", "Don't send formatted strings for numbers, money or dates.", "Don't make a table of one row: that is a detail."]}
-    a11y={["Column headers are real headers; the search box has a label («Cerca spedizioni»).", "The row's link is the first cell's text, so it reads «SP-2026-0481, link».", "On iPhone each row is one group read as «label, value» pairs; rows are at least 44 pt tall."]}
+    a11y={["Column headers are real headers; the search box has a label («Search shipments»).", "The row's link is the first cell's text, so it reads «SP-2026-0481, link».", "On iPhone each row is one group read as «label, value» pairs; rows are at least 44 pt tall."]}
   />
 )
 
@@ -82,11 +82,11 @@ export const CardsViewPage = () => (
     lead="One card per row: a title, a line under it, a few labelled values. For things people recognise by name more than compare by column."
     limits="At most 12 fields per card."
     options={[SOURCE, ["title", "string", "The row's field shown as the card's heading."], ["subtitle", "string", "The row's field shown under it."], ["fields", "Column[]", "Labelled values on the card."], ["link", "string", "A page's path with row fields in braces: the title becomes a link."]]}
-    example={`{ type: "cards", source: { action: "spedizioni_search", rows: "rows" },
+    example={`{ type: "cards", source: { action: "shipments_search", rows: "rows" },
   title: "tracking", subtitle: "customer", link: "/shipments/{tracking}",
   fields: [
-    { field: "status", label: "Stato", format: "badge", labels: "shipmentStatus" },
-    { field: "eta", label: "Consegna", format: "date" },
+    { field: "status", label: "Status", format: "badge", labels: "shipmentStatus" },
+    { field: "eta", label: "Delivery", format: "date" },
   ] }`}
     render={(kit, device) => (
       <kit.Div className={`flex gap-3 ${device === "iphone" ? "flex-col" : "flex-row flex-wrap"}`}>
@@ -99,11 +99,11 @@ export const CardsViewPage = () => (
                 <kit.Span className="text-sm text-muted-foreground">{String(row.customer)}</kit.Span>
               </kit.Div>
               <kit.Div className="flex flex-row items-center justify-between gap-4">
-                <kit.Span className="text-sm text-muted-foreground">Stato</kit.Span>
+                <kit.Span className="text-sm text-muted-foreground">Status</kit.Span>
                 <kit.Badge variant="outline">{d.status?.text}</kit.Badge>
               </kit.Div>
               <kit.Div className="flex flex-row items-center justify-between gap-4">
-                <kit.Span className="text-sm text-muted-foreground">Consegna</kit.Span>
+                <kit.Span className="text-sm text-muted-foreground">Delivery</kit.Span>
                 <kit.Span className="text-sm">{format(row.eta, "date")}</kit.Span>
               </kit.Div>
             </kit.Div>
@@ -123,14 +123,14 @@ export const DetailViewPage = () => (
     lead="One record, in titled sections of labelled values. Where a table's row link and a card's link lead."
     limits="1 to 12 sections, 1 to 30 fields each."
     options={[SOURCE, ["sections", "{ title, fields: Column[] }[]", "Each section is a titled group. Two columns of sections on the web and iPad, one on iPhone."]]}
-    example={`{ type: "detail", source: { action: "spedizioni_get" },
+    example={`{ type: "detail", source: { action: "shipments_get" },
   sections: [
-    { title: "Consegna", fields: [
-      { field: "destination", label: "Destinazione" },
-      { field: "eta", label: "Consegna prevista", format: "date" } ] },
-    { title: "Collo", fields: [
-      { field: "parcels", label: "Colli", format: "number" },
-      { field: "insured", label: "Assicurata", format: "money" } ] },
+    { title: "Delivery", fields: [
+      { field: "destination", label: "Destination" },
+      { field: "eta", label: "Expected delivery", format: "date" } ] },
+    { title: "Parcels", fields: [
+      { field: "parcels", label: "Parcels", format: "number" },
+      { field: "insured", label: "Insured for", format: "money" } ] },
   ] }`}
     render={(kit, device) => (
       <kit.Div className={`flex gap-4 ${device === "iphone" ? "flex-col" : "flex-row"}`}>
@@ -147,17 +147,17 @@ export const DetailViewPage = () => (
         ))}
       </kit.Div>
     )}
-    doThis={["Group by what people look for («Consegna», «Collo»), not by where the data comes from.", "Put what changes most (status, dates) in the first section."]}
+    doThis={["Group by what people look for («Delivery», «Parcels»), not by where the data comes from.", "Put what changes most (status, dates) in the first section."]}
     dont={["Don't repeat the page's title as the first field.", "Don't show empty sections: leave a field out and Clegra shows «—» only for single missing values."]}
-    a11y={["Each section is a heading followed by a description list.", "A missing value is read as «non disponibile», not as a dash."]}
+    a11y={["Each section is a heading followed by a description list.", "A missing value is read as «not available», not as a dash."]}
   />
 )
 
 const formFields: FormFieldSpec[] = [
-  { id: "customer", label: "Cliente", type: "text", required: true },
-  { id: "parcels", label: "Colli", type: "number", required: true, hint: "Da 1 a 99." },
-  { id: "eta", label: "Consegna entro", type: "date" },
-  { id: "service", label: "Servizio", type: "choice", options: ["Standard", "Espresso 24h"] },
+  { id: "customer", label: "Customer", type: "text", required: true },
+  { id: "parcels", label: "Parcels", type: "number", required: true, hint: "From 1 to 99." },
+  { id: "eta", label: "Deliver by", type: "date" },
+  { id: "service", label: "Service", type: "choice", options: ["Standard", "Express 24h"] },
 ]
 
 export const FormViewPage = () => (
@@ -165,17 +165,17 @@ export const FormViewPage = () => (
     type="form"
     lead="Fields whose answers are the input of one of your write actions. Clegra checks them against the action's input schema, in the browser and again on the host, then runs the action as the person."
     limits="1 to 20 fields, unique ids. Not allowed on a home widget."
-    options={[["fields", "FormField[]", "`{ id, label, type, required?, options? }`. `id` is the property of the action's input that receives the answer. Types: text, long-text, number, date, choice."], ["submit", "string", "One of your write actions."], ["submitLabel", "string (≤ 40)", "The button. Default «Invia»."], ["success", "string (≤ 300)", "The message once done."]]}
-    example={`{ type: "form", submit: "spedizioni_create", submitLabel: "Crea la spedizione",
-  success: "Spedizione creata.",
+    options={[["fields", "FormField[]", "`{ id, label, type, required?, options? }`. `id` is the property of the action's input that receives the answer. Types: text, long-text, number, date, choice."], ["submit", "string", "One of your write actions."], ["submitLabel", "string (≤ 40)", "The button. Default «Send»."], ["success", "string (≤ 300)", "The message once done."]]}
+    example={`{ type: "form", submit: "shipments_create", submitLabel: "Create the shipment",
+  success: "Shipment created.",
   fields: [
-    { id: "customer", label: "Cliente", type: "text", required: true },
-    { id: "parcels", label: "Colli", type: "number", required: true },
-    { id: "eta", label: "Consegna entro", type: "date" },
-    { id: "service", label: "Servizio", type: "choice", options: ["Standard", "Espresso 24h"] },
+    { id: "customer", label: "Customer", type: "text", required: true },
+    { id: "parcels", label: "Parcels", type: "number", required: true },
+    { id: "eta", label: "Deliver by", type: "date" },
+    { id: "service", label: "Service", type: "choice", options: ["Standard", "Express 24h"] },
   ] }`}
-    render={(kit) => <FormComponent kit={kit} fields={formFields} submitLabel="Crea la spedizione" />}
-    doThis={["Ask only what the action needs; mark what is required.", "Write the button as the outcome: «Crea la spedizione».", "Write `success` as a fact: «Spedizione creata.»"]}
+    render={(kit) => <FormComponent kit={kit} fields={formFields} submitLabel="Create the shipment" />}
+    doThis={["Ask only what the action needs; mark what is required.", "Write the button as the outcome: «Create the shipment».", "Write `success` as a fact: «Shipment created.»"]}
     dont={["Don't build wizards out of several form pages: one action, one form.", "Don't validate in your own words on the server what the schema can say: schema messages appear next to the field before sending."]}
     a11y={["Labels are tied to their controls; errors are announced and tied to the field.", "The keyboard matches the type (decimal pad for numbers); dates use the system's picker on iPhone and iPad.", "After sending, focus moves to the success message."]}
   />
@@ -187,13 +187,13 @@ export const ChartViewPage = () => (
     lead="One point, bar or slice per row of a read action."
     limits="1 to 4 series; a pie has 1."
     options={[SOURCE, ["chart", '"bar" | "line" | "area" | "pie"', "Default: bar."], ["category", "string", "The row's field that labels each point."], ["series", "{ field, label, format? }[]", "The numbers drawn. `money` is drawn in euro and needs the prices permission."]]}
-    example={`{ type: "chart", chart: "bar", source: { action: "spedizioni_weekly", rows: "weeks" },
+    example={`{ type: "chart", chart: "bar", source: { action: "shipments_weekly", rows: "weeks" },
   category: "week",
   series: [
-    { field: "shipments", label: "Spedizioni" },
-    { field: "delayed", label: "In ritardo" },
+    { field: "shipments", label: "Shipments" },
+    { field: "delayed", label: "Delayed" },
   ] }`}
-    render={(kit) => <ChartComponent kit={kit} rows={weekly} category="week" series={[{ field: "shipments", label: "Spedizioni" }, { field: "delayed", label: "In ritardo" }]} />}
+    render={(kit) => <ChartComponent kit={kit} rows={weekly} category="week" series={[{ field: "shipments", label: "Shipments" }, { field: "delayed", label: "Delayed" }]} />}
     doThis={["Return the rows already aggregated and in order.", "Label series with words people use."]}
     dont={["Don't choose colours or put the accent in a chart.", "Don't use a pie for more than 5 parts."]}
     a11y={["The data is also available as a table to assistive technology.", "Series are told apart by label and position, not by colour alone."]}
@@ -205,18 +205,18 @@ export const NumberViewPage = () => (
     type="number"
     lead="One figure with its label: a page's headline number, and the home's small widget."
     options={[SOURCE, ["field", "string", "The field of the result that holds the number."], ["label", "string (≤ 80)", "What the number counts."], ["format", '"number" | "money"', "Money is in euro and follows the prices permission."]]}
-    example={`{ type: "number", source: { action: "spedizioni_stats" },
-  field: "in_transit", label: "Spedizioni in viaggio" }`}
-    render={(kit) => <StatComponent kit={kit} label="Spedizioni in viaggio" value="12" />}
+    example={`{ type: "number", source: { action: "shipments_stats" },
+  field: "in_transit", label: "Shipments in transit" }`}
+    render={(kit) => <StatComponent kit={kit} label="Shipments in transit" value="12" />}
     doThis={["Say what is counted in the label."]}
     dont={["Don't use a number view for text or for a percentage with no base."]}
-    a11y={["Read as «label, value». A missing value reads «non disponibile»."]}
+    a11y={["Read as «label, value». A missing value reads «not available»."]}
   />
 )
 
 const FRAME_VIEW = `// manifest.ts
-pages: [{ id: "map", path: "/map", title: "Mappa", permission: "spedizioni_shipments.view",
-  view: { type: "frame", resource: "ui://spedizioni/map", height: 520 } }]`
+pages: [{ id: "map", path: "/map", title: "Map", permission: "shipments.view",
+  view: { type: "frame", resource: "ui://shipments/map", height: 520 } }]`
 
 export function FrameViewPage() {
   return (
@@ -257,21 +257,21 @@ export function ViewStatesPage() {
           ["loading", "Loading", "Skeletons in the shape of what is coming, after 300 ms (nothing flashes for a fast answer). No spinner for a whole page."],
           ["empty", "Empty", "Say what would be here and how to get the first one. One action at most."],
           ["error", "Error", "What failed, in the person's words, and what to do. Never a code or a stack trace."],
-          ["unreachable", "Unreachable", "The application's server did not answer. Clegra says so with the time of the last contact and «Riprova». Old data is never shown as current."],
+          ["unreachable", "Unreachable", "The application's server did not answer. Clegra says so with the time of the last contact and «Try again». Old data is never shown as current."],
         ] as const
       ).map(([state, title, lead]) => (
         <Section key={state} title={title} lead={lead}>
           <Platforms>{(kit) => <ViewState kit={kit} state={state} />}</Platforms>
         </Section>
       ))}
-      <Section title="Copy" lead="Italian, plain, in the «tu» form, one sentence.">
+      <Section title="Copy" lead="Plain words, speaking to the person as «you», one sentence.">
         <DataTable
           head={["State", "Write", "Not"]}
           rows={[
-            ["empty", "«Nessuna spedizione. Le spedizioni compaiono qui appena ne crei una.»", "«Non ci sono dati da visualizzare»"],
-            ["error", "«Non siamo riusciti a caricare le spedizioni. Riprova tra poco.»", "«Errore 500» · «Qualcosa è andato storto!»"],
-            ["unreachable", "«Spedizioni non raggiungibile · Ultimo contatto 10:42»", "«Timeout di rete»"],
-            ["no access", "«Non hai accesso a questo contenuto di Spedizioni»", "The record's title, or «Vietato»"],
+            ["empty", "«No shipments yet. Shipments show up here as soon as you create one.»", "«There is no data to display»"],
+            ["error", "«We couldn't load the shipments. Try again in a moment.»", "«Error 500» · «Oops, something went wrong!»"],
+            ["unreachable", "«Shipments unreachable · Last contact 10:42»", "«Network timeout»"],
+            ["no access", "«You don't have access to this Shipments content»", "The record's title, or «Forbidden»"],
           ]}
         />
       </Section>

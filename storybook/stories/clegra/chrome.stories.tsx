@@ -30,7 +30,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
  * THE CLEGRA LAYER OF THE APPS:
  * the floating header's pills (`clegra/pill`), the surfaces (`clegra/surface`)
  * and the frosted blur (`glass.css`), over shadcn's components, never inside
- * them. An invoicing app's «Fatture» page is the example; the data here is test data.
+ * them. An invoicing app's «Invoices» page is the example; the data here is test data.
  */
 const meta = { title: "Clegra/Chrome" } satisfies Meta
 export default meta
@@ -50,7 +50,7 @@ function Ground({ children, className = "" }: { children: React.ReactNode; class
 }
 
 /**
- * The floating header, as Fatture has it: back (a circle), search (⌘F) on the
+ * The floating header, as Invoices has it: back (a circle), search (⌘F) on the
  * left; the filters pill (a set one on the strong fill), the page's icon
  * actions, the one tinted primary, «…» and the bell on the right. Every
  * icon-only control has its tooltip with its keys (Hint).
@@ -59,47 +59,47 @@ export const Header: StoryObj = {
   render: () => (
     <Ground className="h-48">
       <div className="flex items-center gap-2 p-3">
-        <HeaderGroup label="Navigazione">
+        <HeaderGroup label="Navigation">
           <HeaderPill round>
-            <Hint label="Indietro" keys="⌘[">
-              <PillItem icon={<ArrowLeftIcon />} aria-label="Indietro" />
+            <Hint label="Back" keys="⌘[">
+              <PillItem icon={<ArrowLeftIcon />} aria-label="Back" />
             </Hint>
           </HeaderPill>
           <HeaderPill className="w-64 gap-2 pr-3.5 pl-3 text-muted-foreground">
             <SearchIcon className="size-4" aria-hidden />
-            <span className="flex-1 text-[0.84375rem]">Cerca fatture</span>
+            <span className="flex-1 text-[0.84375rem]">Search invoices</span>
             <ShortcutKeys keys="⌘F" />
           </HeaderPill>
         </HeaderGroup>
-        <HeaderGroup label="Strumenti della pagina" className="ml-auto">
+        <HeaderGroup label="Page tools" className="ml-auto">
           <HeaderPill>
-            <PillItem icon={<LayersIcon />} label="Emesse" chevron set />
-            <PillItem icon={<CircleDashedIcon />} label="Stato SDI" chevron />
-            <PillItem icon={<CalendarIcon />} label="Periodo" chevron />
+            <PillItem icon={<LayersIcon />} label="Issued" chevron set />
+            <PillItem icon={<CircleDashedIcon />} label="SDI status" chevron />
+            <PillItem icon={<CalendarIcon />} label="Period" chevron />
             <PillDivider />
-            <PillItem icon={<ListFilterIcon />} label="Colonne" />
+            <PillItem icon={<ListFilterIcon />} label="Columns" />
           </HeaderPill>
           <HeaderPill>
-            <Hint label="Stampa" keys="⌥P">
-              <PillItem icon={<PrinterIcon />} aria-label="Stampa" />
+            <Hint label="Print" keys="⌥P">
+              <PillItem icon={<PrinterIcon />} aria-label="Print" />
             </Hint>
-            <Hint label="Esporta">
-              <PillItem icon={<DownloadIcon />} aria-label="Esporta" />
+            <Hint label="Export">
+              <PillItem icon={<DownloadIcon />} aria-label="Export" />
             </Hint>
           </HeaderPill>
           <HeaderPill tone="tinted">
-            <Hint label="Nuova fattura" keys="⌥N">
-              <PillItem icon={<PlusIcon />} label="Nuova fattura" />
+            <Hint label="New invoice" keys="⌥N">
+              <PillItem icon={<PlusIcon />} label="New invoice" />
             </Hint>
           </HeaderPill>
           <HeaderPill round>
-            <Hint label="Altro e menu">
-              <PillItem icon={<MoreHorizontalIcon />} aria-label="Altro e menu" />
+            <Hint label="More and menu">
+              <PillItem icon={<MoreHorizontalIcon />} aria-label="More and menu" />
             </Hint>
           </HeaderPill>
           <HeaderPill round>
-            <Hint label="Notifiche">
-              <PillItem icon={<BellIcon />} aria-label="Notifiche" />
+            <Hint label="Notifications">
+              <PillItem icon={<BellIcon />} aria-label="Notifications" />
             </Hint>
           </HeaderPill>
         </HeaderGroup>
@@ -108,32 +108,32 @@ export const Header: StoryObj = {
   ),
 }
 
-/** Folded, as at 1024: search a circle, the filters «Filtri (n)» with a set period kept beside it, the primary an icon. */
+/** Folded, as at 1024: search a circle, the filters «Filters (n)» with a set period kept beside it, the primary an icon. */
 export const HeaderFolded: StoryObj = {
   render: () => (
     <Ground className="h-40">
       <div className="flex max-w-xl items-center gap-2 p-3">
         <HeaderPill round>
-          <PillItem icon={<ArrowLeftIcon />} aria-label="Indietro" />
+          <PillItem icon={<ArrowLeftIcon />} aria-label="Back" />
         </HeaderPill>
         <HeaderPill>
-          <PillItem icon={<ReceiptTextIcon />} label="Contabilità" chevron className="pl-1.5 font-semibold" />
+          <PillItem icon={<ReceiptTextIcon />} label="Accounting" chevron className="pl-1.5 font-semibold" />
         </HeaderPill>
         <HeaderPill round>
-          <PillItem icon={<SearchIcon />} aria-label="Cerca fatture" />
+          <PillItem icon={<SearchIcon />} aria-label="Search invoices" />
         </HeaderPill>
         <div className="ml-auto flex items-center gap-2">
           <HeaderPill>
-            <PillItem icon={<CalendarIcon />} label="Ultimi 30 giorni" chevron set />
+            <PillItem icon={<CalendarIcon />} label="Last 30 days" chevron set />
           </HeaderPill>
           <HeaderPill>
-            <PillItem icon={<ListFilterIcon />} label="Filtri" count={2} />
+            <PillItem icon={<ListFilterIcon />} label="Filters" count={2} />
           </HeaderPill>
           <HeaderPill tone="tinted">
-            <PillItem icon={<PlusIcon />} aria-label="Nuova fattura" />
+            <PillItem icon={<PlusIcon />} aria-label="New invoice" />
           </HeaderPill>
           <HeaderPill round>
-            <PillItem icon={<MoreHorizontalIcon />} aria-label="Altro e menu" />
+            <PillItem icon={<MoreHorizontalIcon />} aria-label="More and menu" />
           </HeaderPill>
         </div>
       </div>
@@ -150,11 +150,11 @@ export const Surfaces: StoryObj = {
         <Ground className="h-80">
           <div className="flex h-80 gap-4 p-2">
             <FloatingPanel className="w-60 flex-col p-2">
-              <p className="px-2.5 pt-3 pb-2 text-[0.9375rem] font-semibold">Contabilità</p>
+              <p className="px-2.5 pt-3 pb-2 text-[0.9375rem] font-semibold">Accounting</p>
               {[
-                { label: "Fatture", icon: ReceiptTextIcon, active: true },
-                { label: "Scadenze", icon: CalendarIcon },
-                { label: "Partitari", icon: WalletIcon },
+                { label: "Invoices", icon: ReceiptTextIcon, active: true },
+                { label: "Due dates", icon: CalendarIcon },
+                { label: "Ledgers", icon: WalletIcon },
               ].map((entry) => (
                 <span
                   key={entry.label}
@@ -170,7 +170,7 @@ export const Surfaces: StoryObj = {
               <div className="h-full overflow-y-auto p-4 pt-16">
                 {Array.from({ length: 12 }, (_, i) => (
                   <p key={i} className="py-2 text-sm">
-                    Riga {i + 1}: il contenuto scorre sotto il bordo sfumato.
+                    Row {i + 1}: the content scrolls under the faded edge.
                   </p>
                 ))}
               </div>
@@ -179,13 +179,13 @@ export const Surfaces: StoryObj = {
         </Ground>
         <SegmentedControl
           surface="fill"
-          label="Messaggi"
+          label="Messages"
           value={view}
           onValueChange={setView}
           items={[
-            { value: "all", label: "Tutti" },
-            { value: "unread", label: "Non letti" },
-            { value: "files", label: "Con allegati" },
+            { value: "all", label: "All" },
+            { value: "unread", label: "Unread" },
+            { value: "files", label: "With attachments" },
           ]}
         />
       </div>
@@ -205,10 +205,10 @@ export const Glass: StoryObj = {
         </div>
       </Ground>
       <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
-        {["Imponibile", "IVA", "Totale documenti"].map((label, i) => (
+        {["Taxable amount", "VAT", "Documents total"].map((label, i) => (
           <div key={label} className="glass-card flex flex-col px-4.5 py-4">
             <span className="text-[0.78125rem] text-muted-foreground">{label}</span>
-            <span className="mt-1 text-2xl font-[650] tracking-[-0.02em] tabular-nums">{["12.480,00 €", "2.745,60 €", "15.225,60 €"][i]}</span>
+            <span className="mt-1 text-2xl font-[650] tracking-[-0.02em] tabular-nums">{["€12,480.00", "€2,745.60", "€15,225.60"][i]}</span>
           </div>
         ))}
       </div>
@@ -216,16 +216,16 @@ export const Glass: StoryObj = {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Numero</TableHead>
-              <TableHead>Cliente</TableHead>
-              <TableHead className="text-right">Totale</TableHead>
+              <TableHead>Number</TableHead>
+              <TableHead>Customer</TableHead>
+              <TableHead className="text-right">Total</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {[
-              ["138/2026", "Teatro Sipario Aps (prova)", "231,80 €"],
-              ["137/2026", "Palestra Zefiro Asd (prova)", "1.202,02 €"],
-              ["136/2026", "Ortofrutta Stellare Srl (prova)", "913,51 €"],
+              ["138/2026", "Curtain Call Theatre (test)", "€231.80"],
+              ["137/2026", "Zephyr Gym Club (test)", "€1,202.02"],
+              ["136/2026", "Stellar Greengrocers Ltd (test)", "€913.51"],
             ].map(([number, name, total]) => (
               <TableRow key={number}>
                 <TableCell className="font-semibold text-link">{number}</TableCell>
@@ -251,29 +251,29 @@ export const Segmented: StoryObj = {
     return (
       <Ground className="h-28">
         <div className="flex justify-end p-3">
-          <HeaderGroup label="Strumenti della pagina">
+          <HeaderGroup label="Page tools">
             <SegmentedControl
-              label="Vista"
+              label="View"
               iconOnly
               value={shape}
               onValueChange={setShape}
               items={[
-                { value: "list", label: "Elenco", icon: <ListIcon />, keys: "V" },
-                { value: "icons", label: "Icone", icon: <LayoutGridIcon />, keys: "V" },
+                { value: "list", label: "List", icon: <ListIcon />, keys: "V" },
+                { value: "icons", label: "Icons", icon: <LayoutGridIcon />, keys: "V" },
               ]}
             />
             <SegmentedControl
-              label="Periodo"
+              label="Period"
               value={span}
               onValueChange={setSpan}
               items={[
-                { value: "day", label: "Giorno", hint: "Mostra il giorno", keys: "D" },
-                { value: "week", label: "Settimana", hint: "Mostra la settimana", keys: "W" },
-                { value: "month", label: "Mese", hint: "Mostra il mese", keys: "M" },
+                { value: "day", label: "Day", hint: "Show the day", keys: "D" },
+                { value: "week", label: "Week", hint: "Show the week", keys: "W" },
+                { value: "month", label: "Month", hint: "Show the month", keys: "M" },
               ]}
             />
             <HeaderPill tone="tinted">
-              <PillItem icon={<PlusIcon />} label="Nuovo" />
+              <PillItem icon={<PlusIcon />} label="New" />
             </HeaderPill>
           </HeaderGroup>
         </div>

@@ -7,7 +7,7 @@ import { cn } from "cn"
  *
  * - `PageHeading`: the page's or the record's name (26/700, −2 % tracking),
  *   the record's own tile before it where it has one (a space's), a status chip beside it, one line of context under it, the page's own
- *   controls on the right (a dialog's trigger, «Nuovo progetto»). Content, not
+ *   controls on the right (a dialog's trigger, «New project»). Content, not
  *   a title band: it scrolls away with the page (Part 1 §3).
  * - `ShellPage`: `contained` (one thing to read, fill in or check: a 960
  *   column centred in the shell's gutters) or `full` (many things compared: no
@@ -16,7 +16,7 @@ import { cn } from "cn"
  *   its cards go two by two from 680 of room (`@[680px]:grid-cols-2`).
  *
  * ```tsx
- * <ShellPage title="Profilo" description="Come ti vedono gli altri.">…cards…</ShellPage>
+ * <ShellPage title="Profile" description="How others see you.">…cards…</ShellPage>
  * ```
  */
 export function PageHeading({
@@ -43,7 +43,7 @@ export function PageHeading({
       {media && <div className="shrink-0">{media}</div>}
       <div className="flex min-w-0 flex-1 basis-72 flex-col gap-1">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-          <h1 className="min-w-0 text-[1.625rem] leading-tight font-bold tracking-[-0.02em] text-foreground">{title}</h1>
+          <h1 className="min-w-0 text-[1.625rem] leading-tight font-semibold tracking-[-0.02em] text-foreground">{title}</h1>
           {status}
         </div>
         {description && <div className="text-[0.84375rem] text-pretty text-muted-foreground">{description}</div>}

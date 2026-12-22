@@ -11,7 +11,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle }
 import { Progress } from "@clegra/ui/react/components/progress"
 import { Skeleton } from "@clegra/ui/react/components/skeleton"
 
-import { ITALIAN_STATE_WORDS, stateMessage, type Derived, type State, type StateWords, type Tone } from "./derive"
+import { ENGLISH_STATE_WORDS, ITALIAN_STATE_WORDS, stateMessage, type Derived, type State, type StateWords, type Tone } from "./derive"
 
 /**
  * THE HOST'S RECORD RENDERER, on the web (docs/tech/APP-DESIGN.md §1 and §4): one
@@ -27,12 +27,13 @@ import { ITALIAN_STATE_WORDS, stateMessage, type Derived, type State, type State
  */
 
 /**
- * The renderer's own few words (what no application declares): Italian unless the client gives them in the
- * person's language (`RecordWordsProvider`).
+ * The renderer's own few words (what no application declares): English unless the client gives them in the
+ * person's language (`RecordWordsProvider`; `ITALIAN_RECORD_WORDS` ship ready).
  */
 export type RecordWords = { moreActions: string; amount: string; quantity: string; date: string; person: string; place: string; progress: string; loading: string; states: StateWords }
-const ITALIAN: RecordWords = { moreActions: "Altre azioni", amount: "Importo", quantity: "Quantità", date: "Data", person: "Persona", place: "Luogo", progress: "Avanzamento", loading: "Caricamento", states: ITALIAN_STATE_WORDS }
-const WordsContext = createContext<RecordWords>(ITALIAN)
+export const ENGLISH_RECORD_WORDS: RecordWords = { moreActions: "More actions", amount: "Amount", quantity: "Quantity", date: "Date", person: "Person", place: "Place", progress: "Progress", loading: "Loading", states: ENGLISH_STATE_WORDS }
+export const ITALIAN_RECORD_WORDS: RecordWords = { moreActions: "Altre azioni", amount: "Importo", quantity: "Quantità", date: "Data", person: "Persona", place: "Luogo", progress: "Avanzamento", loading: "Caricamento", states: ITALIAN_STATE_WORDS }
+const WordsContext = createContext<RecordWords>(ENGLISH_RECORD_WORDS)
 export const RecordWordsProvider = WordsContext.Provider
 const useWords = () => useContext(WordsContext)
 

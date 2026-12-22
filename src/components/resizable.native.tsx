@@ -1,4 +1,4 @@
-import { Children, cloneElement, createContext, isValidElement, useContext, useRef, useState, type ReactNode } from "react"
+import { Children, cloneElement, createContext, isValidElement, useContext, useRef, useState } from "react"
 import { View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native"
 
 import { useColors } from "../native/theme"

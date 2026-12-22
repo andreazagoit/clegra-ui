@@ -1,4 +1,4 @@
-import { Children, cloneElement, createContext, isValidElement, useContext, type ReactNode } from "react"
+import { Children, cloneElement, createContext, isValidElement, useContext } from "react"
 import { View } from "react-native"
 
 import { Div, Span, type BoxProps } from "../primitives.native"

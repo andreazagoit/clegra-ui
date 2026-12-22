@@ -159,7 +159,7 @@ export function SectionsPill({
   sections: NavSection[]
   onPick: (item: NavItem) => void
   onOpen?: () => void
-  /** Rows after the sections (the client's «Fissa la barra dell'app», «Impostazioni dell'app»). */
+  /** Rows after the sections (the client's «Pin the app bar», «App settings»). */
   extra?: React.ReactNode
 }) {
   if (!sections.length)

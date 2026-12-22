@@ -20,17 +20,17 @@ export const ROLE_ROWS: string[][] = [
   ["amount", "{ field }", "Money in euro. Hidden from a viewer without the type's `prices` permission."],
   ["date", "{ field }", "The record's main date (ISO date or date-time). Orders a timeline."],
   ["person", "{ field }", "A person of the company: shown with their avatar and name."],
-  ["quantity", "{ field, unit? }", "A number that is not money: «3 colli»."],
+  ["quantity", "{ field, unit? }", "A number that is not money: «3 parcels»."],
   ["image", "{ field }", "An https image address: the card's picture."],
   ["place", "{ field }", "An address or a place name."],
   ["progress", "{ field }", "0 to 1: a progress bar."],
 ]
 
 const MANIFEST = `artifacts: [{
-  id: "shipment",                        // clegra://spedizioni/shipment/<id>
-  name: "Spedizione", plural: "Spedizioni", icon: "package",
-  permission: "spedizioni_shipments.view",
-  prices: "spedizioni_shipments.prices",
+  id: "shipment",                        // clegra://shipments/shipment/<id>
+  name: "Shipment", plural: "Shipments", icon: "package",
+  permission: "shipments.view",
+  prices: "shipments.prices",
   schema: { type: "object", properties: { tracking: { type: "string" }, /* … */ } },
   roles: {
     title: "{tracking} · {customer}",
@@ -40,18 +40,18 @@ const MANIFEST = `artifacts: [{
     amount: { field: "cost" },
     date: { field: "eta" },
     person: { field: "owner" },
-    quantity: { field: "parcels", unit: "colli" },
+    quantity: { field: "parcels", unit: "parcels" },
     progress: { field: "progress" },
   },
   fields: [
-    { field: "carrier", label: "Corriere" },
-    { field: "weight", label: "Peso (kg)", format: "number" },
+    { field: "carrier", label: "Carrier" },
+    { field: "weight", label: "Weight (kg)", format: "number" },
   ],
-  groups: [{ title: "Consegna", fields: [{ field: "eta", label: "Consegna prevista", format: "date" }] }],
-  summary: "Spedizione {tracking} per {customer}: {statusWord}, consegna prevista il {etaWord}.",
+  groups: [{ title: "Delivery", fields: [{ field: "eta", label: "Expected delivery", format: "date" }] }],
+  summary: "Shipment {tracking} for {customer}: {statusWord}, expected delivery on {etaWord}.",
   actions: [
-    { id: "open", label: "Apri in Spedizioni", page: "shipment" },
-    { id: "notify", label: "Avvisa il cliente", action: "spedizioni_notify_customer" },
+    { id: "open", label: "Open in Shipments", page: "shipment" },
+    { id: "notify", label: "Notify the customer", action: "shipments_notify_customer" },
   ],
 }]`
 
@@ -122,7 +122,7 @@ export function RecordPage() {
       </Section>
       <Section title="Do and don't">
         <DoDont
-          doThis={["Bind every role your data really has: each one makes the card, the row and the spoken sentence better.", "Write `summary` as you would say it aloud: «Spedizione SP-2026-0481 per Rossi Srl: in viaggio».", "Give `status` its tones, so a delay is red everywhere without you choosing a colour.", "Put the fields in order of importance: a card shows the first four."]}
+          doThis={["Bind every role your data really has: each one makes the card, the row and the spoken sentence better.", "Write `summary` as you would say it aloud: «Shipment SP-2026-0481 for Northwind Ltd: in transit».", "Give `status` its tones, so a delay is red everywhere without you choosing a colour.", "Put the fields in order of importance: a card shows the first four."]}
           dont={["Don't put the status or the amount in the title: they have their own roles and would be said twice.", "Don't use `fields` for long text: a field is a short value.", "Don't declare more than one primary action: the first is the button, the rest go under «⋯».", "Don't reach for a custom view to change the card's look: the look is Clegra's."]}
         />
       </Section>
@@ -132,7 +132,7 @@ export function RecordPage() {
             "The status is a word with a tone, never a colour alone.",
             "The spoken surface is also what VoiceOver reads for a card or a row: one sentence, not a walk through every field.",
             "Actions are buttons at least 44 pt tall on iPhone and iPad; on the web they are reachable by keyboard in reading order.",
-            "Amounts and dates are formatted for the person's locale (it-IT: «48,50 €», «12 nov 2026»).",
+            "Amounts and dates are formatted for the person's locale (en-GB: «€48.50», «12 Nov 2026»; it-IT: «48,50 €», «12 nov 2026»).",
           ]}
         />
       </Section>
@@ -147,15 +147,15 @@ export function ListPage() {
         <code>{'{ component: "list", uris[] | source: listUri, title? }'}</code>. Core in contract v1.
       </Callout>
       <Section title="Roles it reads" lead="Per row: title, subtitle, status, and one of amount, quantity, date (the first present, in that order).">
-        <Devices>{(kit) => <ListComponent kit={kit} type={shipment} rows={shipments} labels={labels} title="Spedizioni di questa settimana" />}</Devices>
+        <Devices>{(kit) => <ListComponent kit={kit} type={shipment} rows={shipments} labels={labels} title="This week's shipments" />}</Devices>
       </Section>
       <Section title="Surfaces">
         <DataTable
           head={["Surface", "Rendering"]}
           rows={[
-            ["card", "The title and up to 5 rows, then «Vedi tutte (12)» which opens the application's page."],
-            ["row", "«4 spedizioni» with the type's icon: a list never nests in a row."],
-            ["spoken", "«Quattro spedizioni: una in ritardo, una consegnata, due in viaggio.» The count, then the statuses; at most three records by name."],
+            ["card", "The title and up to 5 rows, then «See all (12)» which opens the application's page."],
+            ["row", "«4 shipments» with the type's icon: a list never nests in a row."],
+            ["spoken", "«Four shipments: one delayed, one delivered, two in transit.» The count, then the statuses; at most three records by name."],
           ]}
         />
       </Section>
@@ -185,17 +185,17 @@ export function TablePage() {
             ["text", "As written; with `labels`, the label of the value."],
             ["number", "Locale grouping, right-aligned, tabular figures."],
             ["money", "Euro, right-aligned. Left out for a viewer without the prices permission."],
-            ["date", "«12 nov 2026»."],
+            ["date", "«12 Nov 2026», in the person's locale."],
             ["badge", "The value's label in a badge."],
             ["link", "An https address as a link that opens outside Clegra."],
           ]}
         />
       </Section>
       <Section title="Surfaces">
-        <DataTable head={["Surface", "Rendering"]} rows={[["card", "Up to 5 rows and 4 columns, then «Vedi tutte»."], ["spoken", "«Quattro spedizioni, per un totale di 219,60 €.» The count and the sum of the amount role when there is one."]]} />
+        <DataTable head={["Surface", "Rendering"]} rows={[["card", "Up to 5 rows and 4 columns, then «See all»."], ["spoken", "«Four shipments, €219.60 in total.» The count and the sum of the amount role when there is one."]]} />
       </Section>
       <Section title="Do and don't">
-        <DoDont doThis={["Keep to 5 or 6 columns; put the identifying one first.", "Use `badge` with labels for states."]} dont={["Don't format numbers yourself («1.240,00 €» as text): send the number and the format.", "Don't rely on column widths: they are Clegra's."]} />
+        <DoDont doThis={["Keep to 5 or 6 columns; put the identifying one first.", "Use `badge` with labels for states."]} dont={["Don't format numbers yourself («€1,240.00» as text): send the number and the format.", "Don't rely on column widths: they are Clegra's."]} />
       </Section>
       <Section title="Accessibility">
         <Notes items={["Real table semantics on the web: column headers with scope, a caption from the title.", "The reflowed list on iPhone reads «label, value» for each cell.", "Rows that open a record are links, not click handlers on the row."]} />
@@ -211,16 +211,16 @@ export function ChartPage() {
         <code>{'{ component: "chart", uris[] | source, chart: "bar"|"line"|"area"|"pie", category, value: "count" | roleOrField, aggregate? }'}</code>. Extended in contract v1. The page view <code>{'{ type: "chart", category, series }'}</code> renders the same way.
       </Callout>
       <Section title="On each device">
-        <Devices>{(kit) => <ChartComponent kit={kit} rows={weekly} category="week" series={[{ field: "shipments", label: "Spedizioni" }, { field: "delayed", label: "In ritardo" }]} />}</Devices>
+        <Devices>{(kit) => <ChartComponent kit={kit} rows={weekly} category="week" series={[{ field: "shipments", label: "Shipments" }, { field: "delayed", label: "Delayed" }]} />}</Devices>
       </Section>
       <Section title="Roles it reads">
         <DataTable head={["Option", "Accepts"]} rows={[["category", "A role (`status`, `date`, `person`) or a field name: one point, bar or slice per value."], ["value", "`count`, or a numeric role or field (`amount`, `quantity`) with `aggregate`: sum, avg, min, max."], ["series (page view)", "1 to 4 numeric fields; a pie has one. `money` is drawn in euro and needs the prices permission."]]} />
       </Section>
       <Section title="Surfaces">
-        <DataTable head={["Surface", "Rendering"]} rows={[["card", "The chart at the card's width, legend under it."], ["row", "Not drawn: the title and the total."], ["spoken", "«Questa settimana 47 spedizioni, una in ritardo; la settimana scorsa 52.» The last value and the comparison, never a list of points."]]} />
+        <DataTable head={["Surface", "Rendering"]} rows={[["card", "The chart at the card's width, legend under it."], ["row", "Not drawn: the title and the total."], ["spoken", "«This week 47 shipments, one delayed; last week 52.» The last value and the comparison, never a list of points."]]} />
       </Section>
       <Section title="Do and don't">
-        <DoDont doThis={["One message per chart: at most 4 series.", "Use a line or an area for time, bars for categories, a pie only for parts of a whole (up to 5)."]} dont={["Don't pick colours: series take Clegra's chart palette, the same in every app.", "Don't use the accent (orange, neon yellow) for a series: it is for the «sì» and one figure to notice."]} />
+        <DoDont doThis={["One message per chart: at most 4 series.", "Use a line or an area for time, bars for categories, a pie only for parts of a whole (up to 5)."]} dont={["Don't pick colours: series take Clegra's chart palette, the same in every app.", "Don't use the accent (orange, neon yellow) for a series: it is for the «yes» and one figure to notice."]} />
       </Section>
       <Section title="Accessibility">
         <Notes items={["Every chart has a text alternative: the spoken sentence, and the data as a table for assistive technology.", "Series are told apart by label and position, not by colour alone.", "On iOS the chart is a Swift Charts view with its audio graph."]} />
@@ -236,14 +236,14 @@ export function StatPage() {
         <code>{'{ component: "stat", uris[] | source, value: "count" | roleOrField, aggregate?, label }'}</code>. Extended in contract v1. The page view <code>{'{ type: "number", field, label, format? }'}</code> renders the same way.
       </Callout>
       <Section title="On each platform">
-        <Platforms>{(kit) => <StatComponent kit={kit} label="Spedizioni in viaggio" value="12" hint="2 in ritardo" />}</Platforms>
-        <Platforms>{(kit) => <StatComponent kit={kit} label="Costo del mese" value="1.842,30 €" />}</Platforms>
+        <Platforms>{(kit) => <StatComponent kit={kit} label="Shipments in transit" value="12" hint="2 delayed" />}</Platforms>
+        <Platforms>{(kit) => <StatComponent kit={kit} label="Cost this month" value="€1,842.30" />}</Platforms>
       </Section>
       <Section title="Surfaces">
-        <DataTable head={["Surface", "Rendering"]} rows={[["card (small widget)", "The label and the number."], ["row", "The label on the left, the number on the right."], ["spoken", "«Dodici spedizioni in viaggio.»"]]} />
+        <DataTable head={["Surface", "Rendering"]} rows={[["card (small widget)", "The label and the number."], ["row", "The label on the left, the number on the right."], ["spoken", "«Twelve shipments in transit.»"]]} />
       </Section>
       <Section title="Do and don't">
-        <DoDont doThis={["Label what the number counts: «Spedizioni in viaggio», not «Totale».", "Use `format: \"money\"` for euro, so it follows the prices permission."]} dont={["Don't put the unit in the label and in the value.", "Don't show a number that needs a paragraph to explain."]} />
+        <DoDont doThis={["Label what the number counts: «Shipments in transit», not «Total».", "Use `format: \"money\"` for euro, so it follows the prices permission."]} dont={["Don't put the unit in the label and in the value.", "Don't show a number that needs a paragraph to explain."]} />
       </Section>
       <Section title="Accessibility">
         <Notes items={["Read as one phrase: label, then value.", "The number scales with the person's text size and never truncates: the label wraps first."]} />
@@ -262,7 +262,7 @@ export function TimelinePage() {
         <Platforms>{(kit) => <TimelineComponent kit={kit} type={shipment} rows={shipments} labels={labels} />}</Platforms>
       </Section>
       <Section title="Roles it reads" lead="date (required, the order), title, subtitle, status (its tone colours the marker).">
-        <DataTable head={["Surface", "Rendering"]} rows={[["card", "The next 5 records by date."], ["spoken", "«La prossima consegna è il 12 novembre: SP-2026-0481 per Rossi Srl.» The next one, then how many follow."]]} />
+        <DataTable head={["Surface", "Rendering"]} rows={[["card", "The next 5 records by date."], ["spoken", "«The next delivery is on 12 November: SP-2026-0481 for Northwind Ltd.» The next one, then how many follow."]]} />
       </Section>
       <Section title="Do and don't">
         <DoDont doThis={["Bind `date` to the date people plan by (the delivery), not a technical one (the last update)."]} dont={["Don't use a timeline as a calendar: for days and hours link to the Calendar."]} />
@@ -275,10 +275,10 @@ export function TimelinePage() {
 }
 
 const formFields: FormFieldSpec[] = [
-  { id: "customer", label: "Cliente", type: "text", required: true, value: "Rossi Srl" },
-  { id: "parcels", label: "Colli", type: "number", required: true, value: "3", hint: "Da 1 a 99." },
-  { id: "eta", label: "Consegna entro", type: "date", error: "Scrivi una data, per esempio 12/11/2026.", value: "12 nov" },
-  { id: "notes", label: "Note per il corriere", type: "long-text" },
+  { id: "customer", label: "Customer", type: "text", required: true, value: "Northwind Ltd" },
+  { id: "parcels", label: "Parcels", type: "number", required: true, value: "3", hint: "From 1 to 99." },
+  { id: "eta", label: "Deliver by", type: "date", error: "Write a date, for example 12/11/2026.", value: "12 Nov" },
+  { id: "notes", label: "Notes for the carrier", type: "long-text" },
 ]
 
 export function FormPage() {
@@ -288,7 +288,7 @@ export function FormPage() {
         <code>{'{ component: "form", uri, action }'}</code>. Extended in contract v1. The page view <code>{'{ type: "form", fields, submit, submitLabel?, success? }'}</code> renders the same way.
       </Callout>
       <Section title="On each platform">
-        <Platforms iosNote="React Native, drawn; on iOS the fields are SwiftUI TextField, DatePicker and Picker">{(kit) => <FormComponent kit={kit} title="Nuova spedizione" fields={formFields} submitLabel="Crea la spedizione" />}</Platforms>
+        <Platforms iosNote="React Native, drawn; on iOS the fields are SwiftUI TextField, DatePicker and Picker">{(kit) => <FormComponent kit={kit} title="New shipment" fields={formFields} submitLabel="Create the shipment" />}</Platforms>
       </Section>
       <Section title="Field types">
         <DataTable
@@ -296,17 +296,17 @@ export function FormPage() {
           rows={[
             ["text", "Input", "TextField"],
             ["long-text", "Textarea", "TextField, vertical"],
-            ["number", "Input, decimal keyboard; «12,5» is read as 12.5", "TextField, decimal pad"],
+            ["number", "Input, decimal keyboard; «12,5» in a comma locale is read as 12.5", "TextField, decimal pad"],
             ["date", "Calendar in a popover", "DatePicker"],
             ["choice", "Select (radio group up to 4 options)", "Picker (menu)"],
           ]}
         />
       </Section>
       <Section title="Surfaces">
-        <DataTable head={["Surface", "Rendering"]} rows={[["card", "Up to 4 fields inline; more open the form as a sheet."], ["spoken", "The assistant asks the required fields one at a time, repeats them, and asks «Confermi?»."]]} />
+        <DataTable head={["Surface", "Rendering"]} rows={[["card", "Up to 4 fields inline; more open the form as a sheet."], ["spoken", "The assistant asks the required fields one at a time, repeats them, and asks «Confirm?»."]]} />
       </Section>
       <Section title="Do and don't">
-        <DoDont doThis={["Label fields with what to write: «Consegna entro».", "Put limits in the schema (minimum, maximum, pattern): Clegra shows the message before sending.", "Name the button with the outcome: «Crea la spedizione»."]} dont={["Don't ask for what Clegra already knows (the person, the company, today's date).", "Don't use a form for one yes/no: declare an action; «Conferma» is the question."]} />
+        <DoDont doThis={["Label fields with what to write: «Deliver by».", "Put limits in the schema (minimum, maximum, pattern): Clegra shows the message before sending.", "Name the button with the outcome: «Create the shipment»."]} dont={["Don't ask for what Clegra already knows (the person, the company, today's date).", "Don't use a form for one yes/no: declare an action; «Confirm» is the question."]} />
       </Section>
       <Section title="Accessibility">
         <Notes items={["Every field has a visible label tied to its control; a placeholder is never the label.", "An error is text under the field, announced when it appears, and the field is marked invalid.", "Required fields say so in the label, not by colour.", "The submit button is the last stop and is disabled only while sending."]} />

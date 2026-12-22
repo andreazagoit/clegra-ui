@@ -25,7 +25,7 @@ export function useChart() {
 }
 
 /** --chart-1 … --chart-5 of Clegra's theme (src/brand/theme.css, light). */
-const palette: Record<string, string> = { "chart-1": "#2D4BEE", "chart-2": "#8FA2FF", "chart-3": "#1F35C4", "chart-4": "#6B6B6B", "chart-5": "#A3A3A3" }
+const palette: Record<string, string> = { "chart-1": "#2D4BEE", "chart-2": "#8FA2FF", "chart-3": "#1F35C4", "chart-4": "#62646B", "chart-5": "#A2A4AB" }
 
 /** A CSS colour as the web resolves it: var(--color-key) from the config, var(--chart-n), a theme colour, or the value itself. */
 function useResolve(config: ChartConfig) {

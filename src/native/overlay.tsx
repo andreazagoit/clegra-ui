@@ -65,7 +65,7 @@ export function Floating({ rect, onClose, align = "start", width, height = 240, 
   const left = align === "end" ? rect.x + rect.width - w : align === "center" ? rect.x + rect.width / 2 - w / 2 : rect.x
   return (
     <>
-      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Chiudi" />
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />
       <View style={[{ position: "absolute", left: Math.max(8, left), minWidth: width ? undefined : rect.width, width }, above ? { bottom: screen.height - rect.y + 4 } : { top: rect.y + rect.height + 4 }, style]}>{children}</View>
     </>
   )

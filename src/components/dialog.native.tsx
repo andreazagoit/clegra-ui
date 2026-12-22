@@ -39,12 +39,12 @@ export function DialogContent({ className = "", showCloseButton = true, children
   return (
     <Portal>
       <DialogCtx.Provider value={dialog}>
-        <Pressable accessibilityLabel="Chiudi" onPress={close} style={[StyleSheet.absoluteFill, styles.back, side ? (side === "left" ? styles.left : styles.right) : null, { backgroundColor: colors.overlay }]}>
+        <Pressable accessibilityLabel="Close" onPress={close} style={[StyleSheet.absoluteFill, styles.back, side ? (side === "left" ? styles.left : styles.right) : null, { backgroundColor: colors.overlay }]}>
           <Pressable accessibilityRole="none" onPress={() => {}} style={[parsed.view, side ? { height: "100%", borderRadius: 0, maxWidth: 384 } : { maxHeight: height * 0.9 }]}>
             <ScrollView contentContainerStyle={{ gap: 16 }}>{children}</ScrollView>
             {showCloseButton && (
               <View style={styles.close}>
-                <Button variant="ghost" size="icon-sm" aria-label="Chiudi" onClick={close as never}>
+                <Button variant="ghost" size="icon-sm" aria-label="Close" onClick={close as never}>
                   <XIcon />
                 </Button>
               </View>

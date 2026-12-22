@@ -32,7 +32,7 @@ export type BoxProps = {
 
 const TextStyleContext = createContext<TextStyle>({})
 
-/** Neighbouring bits of text are one text: `dal {date}` is a single line. */
+/** Neighbouring bits of text are one text: `since {date}` is a single line. */
 function runs(children: ReactNode) {
   const out: ReactNode[] = []
   Children.forEach(children, (child) => {

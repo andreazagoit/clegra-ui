@@ -38,7 +38,7 @@ export function Checkbox({ checked, defaultChecked, onCheckedChange, disabled, n
         setOwn(!on)
         onCheckedChange?.(!on)
       }}
-      style={{ width: 16, height: 16, borderRadius: 5, borderWidth: 1, borderColor: on ? colors.primary : "transparent", backgroundColor: on ? colors.primary : colors.input, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : 1 }}
+      style={{ width: 16, height: 16, borderRadius: 5, borderWidth: 1, borderColor: on ? colors.primary : colors.controlEdge, backgroundColor: on ? colors.primary : colors.field, alignItems: "center", justifyContent: "center", opacity: disabled ? 0.5 : 1 }}
     >
       {on && <CheckIcon size={14} color={colors.primaryForeground} />}
     </Pressable>

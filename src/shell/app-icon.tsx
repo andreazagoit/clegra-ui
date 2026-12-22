@@ -25,9 +25,8 @@ export const APP_ICON_MASK = (() => {
 })()
 
 /**
- * An icon image, masked: the continuous-corner shape at any size, a hairline
- * edge and a faint top light (so a pale icon still has an edge on a white
- * page); the dark variant in the dark theme when there is one. Size it with
+ * An icon image, masked: the continuous-corner shape at any size, flat, with a
+ * hairline edge (so a pale icon still has an edge on a white page); the dark variant in the dark theme when there is one. Size it with
  * `className` (`size-8`).
  */
 export function AppIconImage({ image, className }: { image: AppIconImageSource; className?: string }) {
@@ -37,7 +36,7 @@ export function AppIconImage({ image, className }: { image: AppIconImageSource; 
       {image.dark ? (
         <img src={image.dark} alt="" draggable={false} className="hidden size-full dark:block" />
       ) : null}
-      <span className="pointer-events-none absolute inset-0 rounded-[22%] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.07),inset_0_1px_0_rgb(255_255_255/0.3)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),inset_0_1px_0_rgb(255_255_255/0.12)]" />
+      <span className="pointer-events-none absolute inset-0 rounded-[22%] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.07)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" />
     </span>
   )
 }

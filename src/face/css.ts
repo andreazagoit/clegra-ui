@@ -13,7 +13,7 @@ const n = (v: number) => String(Math.round(v * 1000) / 1000)
 const bezier = (ease: keyof typeof FACE_EASES) => `cubic-bezier(${FACE_EASES[ease].join(", ")})`
 
 /** A layer's pose as CSS (transform and opacity), the props it doesn't name at rest. */
-export function poseCss(layer: FaceLayer, pose: FacePose, props: FaceProp[]): string {
+function poseCss(layer: FaceLayer, pose: FacePose, props: FaceProp[]): string {
   const v = (p: FaceProp) => pose[p] ?? REST[p]
   const out: string[] = []
   const transform =
@@ -45,7 +45,7 @@ function keyframes(name: string, layer: FaceLayer, track: FaceTrack) {
 const at = (state: string) => `.cf[data-cf-state="${state}"]`
 
 /** The whole stylesheet. */
-export function faceCss(): string {
+function faceCss(): string {
   const rules: string[] = [
     // Every moving part turns and grows about its own centre (the head's is 50 52, FACE_HEAD_BOX).
     `.cf-hold-head, .cf-head, .cf-hold-look, .cf-look, .cf-eye, .cf-happy { transform-box: fill-box; transform-origin: center; }`,

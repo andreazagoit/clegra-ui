@@ -10,11 +10,11 @@
  * <SiteShell
  *   link={Link}
  *   sidebar={{ brand, label, sections, footer?, footerExtra?, menuLabel, closeLabel }}  // optional
- *   title="Ordini"                                // the page's name, in the bar when it has no search
+ *   title="Orders"                                // the page's name, in the bar when it has no search
  *   bar={{ search?, actions: [{ id, place: "leading" | "trailing", content }] }}
- *   stack={stackOf(pathname, parentOf)}           // the pages under this one: «‹ Ordini» on a record
+ *   stack={stackOf(pathname, parentOf)}           // the pages under this one: «‹ Orders» on a record
  * >
- *   <ShellPage title="Ordini" description=…>{cards}</ShellPage>
+ *   <ShellPage title="Orders" description=…>{cards}</ShellPage>
  * </SiteShell>
  * ```
  *

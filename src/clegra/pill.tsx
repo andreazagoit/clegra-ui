@@ -77,7 +77,7 @@ export type PillItemProps = React.ComponentProps<"button"> & {
   icon?: React.ReactNode
   /** Its words; none: icon only, then `aria-label` is required. */
   label?: React.ReactNode
-  /** A set filter or the chosen option: the selected state, the glass fill in the app's colour (theme.css). */
+  /** A set filter or the chosen option: the selected state, neutral (theme.css). */
   set?: boolean
   /** A ▾ after the label: it opens a menu. */
   chevron?: boolean
@@ -110,7 +110,7 @@ export function PillItem({ icon, label, set, chevron, count, className, type = "
       {icon}
       {label && <span className="min-w-0 truncate">{label}</span>}
       {count ? (
-        <span className={cn("grid h-4.5 min-w-4.5 place-items-center rounded-full px-1.25 text-[0.65625rem] font-semibold tabular-nums", set ? "bg-(--primary-foreground) text-(--primary)" : "bg-primary text-primary-foreground")}>{count}</span>
+        <span className={cn("grid h-4.5 min-w-4.5 place-items-center rounded-full px-1.25 text-[0.65625rem] font-semibold tabular-nums", set ? "bg-(--on-selected) text-(--selected)" : "bg-primary text-primary-foreground")}>{count}</span>
       ) : null}
       {chevron && <ChevronDownIcon aria-hidden className="-ml-0.5 size-3.5! text-muted-foreground" />}
     </button>

@@ -7,5 +7,5 @@ import { useTw } from "../native/use-tw"
 export function Spinner({ className }: { className?: string }) {
   const colors = useColors()
   const parsed = useTw(className)
-  return <ActivityIndicator accessibilityLabel="Caricamento" size="small" color={parsed.icon?.color ?? colors.mutedForeground} />
+  return <ActivityIndicator accessibilityLabel="Loading" size="small" color={parsed.icon?.color ?? colors.mutedForeground} />
 }

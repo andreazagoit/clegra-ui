@@ -55,7 +55,7 @@ function Site({ record = false }: { record?: boolean }) {
         }}
         title={record ? "Invoice 2026-041" : "Invoices"}
         width={record ? "full" : "contained"}
-        aside={record ? { label: "Summary", content: <Card><CardHeader><CardTitle>Total</CardTitle><CardDescription>120,00 € · sent, not yet paid</CardDescription></CardHeader></Card> } : undefined}
+        aside={record ? { label: "Summary", content: <Card><CardHeader><CardTitle>Total</CardTitle><CardDescription>€120.00 · sent, not yet paid</CardDescription></CardHeader></Card> } : undefined}
         bar={{
           search: record ? undefined : (
             <HeaderPill className="w-full px-3 md:w-[min(26rem,40vw)] md:min-w-48">
@@ -84,7 +84,7 @@ function Site({ record = false }: { record?: boolean }) {
                 <Card key={n}>
                   <CardHeader>
                     <CardTitle>Invoice {n}</CardTitle>
-                    <CardDescription>Example Shop Ltd · 120,00 €</CardDescription>
+                    <CardDescription>Example Shop Ltd · €120.00</CardDescription>
                   </CardHeader>
                   <CardContent className="text-sm text-muted-foreground">Sent, not yet paid.</CardContent>
                 </Card>

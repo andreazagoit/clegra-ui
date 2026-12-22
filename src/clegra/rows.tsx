@@ -49,7 +49,7 @@ export function RowIcon({ className, ...props }: React.ComponentProps<typeof Ite
  * The label is quiet on the left (a column from 560 of room), the value beside it; under 560 they stack.
  *
  * ```tsx
- * <FactList><Fact label="Piano">Business</Fact><Fact label="Server">n-1a2b3c4d.clegra.com</Fact></FactList>
+ * <FactList><Fact label="Plan">Business</Fact><Fact label="Server">n-1a2b3c4d.clegra.com</Fact></FactList>
  * ```
  */
 export function FactList({ className, ...props }: React.ComponentProps<"dl">) {

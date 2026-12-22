@@ -15,35 +15,34 @@ import { Tabs, TabsList, TabsTrigger } from "@clegra/ui/components/tabs"
 import type { AppAccentName } from "@clegra/ui/accents"
 
 /**
- * THE GLASS FILL AND THE SELECTED STATE (brand/theme.css): the primary button, the header's tinted pill, a solid
- * badge, the person's own bubble and every selected control (a set filter, a segment, a tab, a pressed toggle) are one
- * recipe, in the colour of the app they are in; the other people's bubbles are its neutral form. A list's open row is
- * the neutral selected row instead. The toolbar's theme switches light and dark. The data is invented.
+ * THE GLASS FILL AND THE SELECTED STATE (brand/theme.css): the primary button, the header's tinted pill and a solid
+ * badge are one recipe, in the colour of the app they are in. Every selected control (a set filter, a segment, a tab, a
+ * pressed toggle) is one neutral grey, a bubble is neutral whoever speaks, a list's open row is a lighter fill. The toolbar's theme switches light and dark. The data is invented.
  */
 const meta = { title: "Clegra/Selected states" } satisfies Meta
 export default meta
 
-const VIEWS = ["Giorno", "Settimana", "Mese"] as const
+const VIEWS = ["Day", "Week", "Month"] as const
 
 /** A calendar's header: the date pill and the view pill, the chosen view selected. */
 function CalendarHeader({ accent }: { accent: AppAccentName }) {
-  const [view, setView] = useState<(typeof VIEWS)[number]>("Settimana")
+  const [view, setView] = useState<(typeof VIEWS)[number]>("Week")
   return (
     <AppAccent accent={accent} className="flex flex-wrap items-center gap-2" data-story-calendar="">
-      <HeaderGroup label="Periodo">
+      <HeaderGroup label="Period">
         <HeaderPill>
-          <PillItem icon={<ChevronLeftIcon />} aria-label="Settimana precedente" />
-          <PillItem label="23 – 29 nov" />
-          <PillItem icon={<ChevronRightIcon />} aria-label="Settimana successiva" />
+          <PillItem icon={<ChevronLeftIcon />} aria-label="Previous week" />
+          <PillItem label="23 – 29 Nov" />
+          <PillItem icon={<ChevronRightIcon />} aria-label="Next week" />
         </HeaderPill>
-        <HeaderPill role="radiogroup" aria-label="Vista">
+        <HeaderPill role="radiogroup" aria-label="View">
           {VIEWS.map((v) => (
             <PillItem key={v} role="radio" aria-checked={view === v} label={v} set={view === v} onClick={() => setView(v)} />
           ))}
         </HeaderPill>
       </HeaderGroup>
       <HeaderPill tone="tinted">
-        <PillItem icon={<PlusIcon />} label="Nuovo evento" />
+        <PillItem icon={<PlusIcon />} label="New event" />
       </HeaderPill>
     </AppAccent>
   )
@@ -51,18 +50,18 @@ function CalendarHeader({ accent }: { accent: AppAccentName }) {
 
 /** A knowledge toolbar: the status filters, one set, and the page's primary action. */
 function MemoryToolbar({ accent }: { accent: AppAccentName }) {
-  const [status, setStatus] = useState("Da revisionare")
+  const [status, setStatus] = useState("To review")
   return (
     <AppAccent accent={accent} className="flex flex-wrap items-center gap-2" data-story-memory="">
       <HeaderPill>
-        <PillItem icon={<ListFilterIcon />} label="Filtri" chevron count={1} />
+        <PillItem icon={<ListFilterIcon />} label="Filters" chevron count={1} />
         <PillDivider />
-        {["Tutte", "Da revisionare", "Confermate"].map((s) => (
+        {["All", "To review", "Confirmed"].map((s) => (
           <PillItem key={s} label={s} set={status === s} onClick={() => setStatus(s)} />
         ))}
       </HeaderPill>
       <HeaderPill tone="tinted">
-        <PillItem icon={<PlusIcon />} label="Nuova voce" />
+        <PillItem icon={<PlusIcon />} label="New entry" />
       </HeaderPill>
     </AppAccent>
   )
@@ -74,21 +73,21 @@ function Controls({ accent }: { accent: AppAccentName }) {
   return (
     <AppAccent accent={accent} className="grid gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <SegmentedControl surface="fill" label="Mostra" value={filter} onValueChange={setFilter} items={[{ value: "all", label: "Tutti" }, { value: "unread", label: "Non letti" }, { value: "files", label: "Con allegati" }]} />
+        <SegmentedControl surface="fill" label="Show" value={filter} onValueChange={setFilter} items={[{ value: "all", label: "All" }, { value: "unread", label: "Unread" }, { value: "files", label: "With attachments" }]} />
         <Tabs defaultValue="open">
           <TabsList>
-            <TabsTrigger value="open">Aperti</TabsTrigger>
-            <TabsTrigger value="done">Chiusi</TabsTrigger>
+            <TabsTrigger value="open">Open</TabsTrigger>
+            <TabsTrigger value="done">Closed</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Button>Salva</Button>
-        <Badge>3 nuovi</Badge>
+        <Button>Save</Button>
+        <Badge>3 new</Badge>
       </div>
       <div className="grid w-72 gap-0.5 rounded-2xl bg-card p-1.5">
         {[
-          { icon: InboxIcon, title: "Ordine 1042", line: "Consegna confermata per venerdì", open: false },
-          { icon: CalendarIcon, title: "Riunione di reparto", line: "Sala grande, ore 10", open: true },
-          { icon: ClockIcon, title: "Promemoria", line: "Inviare il listino aggiornato", open: false },
+          { icon: InboxIcon, title: "Order 1042", line: "Delivery confirmed for Friday", open: false },
+          { icon: CalendarIcon, title: "Team meeting", line: "Main room, 10 am", open: true },
+          { icon: ClockIcon, title: "Reminder", line: "Send the updated price list", open: false },
         ].map((row) => (
           <div key={row.title} className={`flex items-start gap-2.5 rounded-(--radius-cell) px-3 py-2.5 hover:bg-(--fill) ${row.open ? "selected-row" : ""}`}>
             <row.icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
@@ -115,9 +114,9 @@ const Faces = ({ names, more, face = "size-6" }: { names: string[]; more?: numbe
   </AvatarGroup>
 )
 
-/** Messaggi's list: the open conversation is the neutral selected row; the filter with faces is a selected control. */
+/** Messages' list: the open conversation is the neutral selected row; the filter with faces is a selected control. */
 function PeopleList({ accent }: { accent: AppAccentName }) {
-  const [filter, setFilter] = useState("Tutte")
+  const [filter, setFilter] = useState("All")
   return (
     <AppAccent accent={accent} className="grid w-80 gap-2" data-story-people="">
       <div className="flex items-center gap-2">
@@ -126,11 +125,11 @@ function PeopleList({ accent }: { accent: AppAccentName }) {
         </div>
       </div>
       <HeaderPill className="w-fit">
-        {["Tutte", "Non lette"].map((f) => (
+        {["All", "Unread"].map((f) => (
           <PillItem key={f} label={f} set={filter === f} onClick={() => setFilter(f)} />
         ))}
         <PillItem set icon={<Faces names={["Sam Lee", "Alex Morgan"]} />} label="Team" />
-        <PillItem icon={<Faces names={["Kim Park", "Jamie Fox"]} more={3} />} label="Vendite" />
+        <PillItem icon={<Faces names={["Kim Park", "Jamie Fox"]} more={3} />} label="Sales" />
       </HeaderPill>
       <div className="grid gap-0.5 rounded-2xl bg-sidebar p-1.5">
         {[
@@ -163,34 +162,34 @@ function ChatHeaderPill({ accent }: { accent: AppAccentName }) {
   return (
     <AppAccent accent={accent} className="flex items-center gap-2" data-story-icon-pill="">
       <HeaderPill>
-        <PillItem icon={<MessageCircleDashedIcon />} aria-label="Chat temporanea" set={temporary} onClick={() => setTemporary(!temporary)} />
-        <PillItem icon={<Trash2Icon />} aria-label="Elimina" />
+        <PillItem icon={<MessageCircleDashedIcon />} aria-label="Temporary chat" set={temporary} onClick={() => setTemporary(!temporary)} />
+        <PillItem icon={<Trash2Icon />} aria-label="Delete" />
       </HeaderPill>
       <HeaderPill>
-        <PillItem icon={<MessageCircleDashedIcon />} aria-label="Chat temporanea" set />
-        <PillItem icon={<Trash2Icon />} aria-label="Elimina" />
+        <PillItem icon={<MessageCircleDashedIcon />} aria-label="Temporary chat" set />
+        <PillItem icon={<Trash2Icon />} aria-label="Delete" />
         <PillDivider />
-        <PillItem icon={<PlusIcon />} label="Nuova" />
+        <PillItem icon={<PlusIcon />} label="New" />
       </HeaderPill>
     </AppAccent>
   )
 }
 
-/** A chat with people: the person's own bubbles in the app's glass fill, the others' in the neutral one. */
+/** A chat with people: neutral bubbles, the person's own on the right. */
 function Chat({ accent }: { accent: AppAccentName }) {
   return (
     <AppAccent accent={accent} className="flex w-96 flex-col gap-2 rounded-2xl bg-background p-3">
       <Bubble variant="muted">
-        <BubbleContent>Ci vediamo alle 10?</BubbleContent>
+        <BubbleContent>See you at 10?</BubbleContent>
       </Bubble>
       <Bubble align="end">
-        <BubbleContent>Sì, porto io il listino.</BubbleContent>
+        <BubbleContent>Yes, I'll bring the price list.</BubbleContent>
       </Bubble>
       <Bubble align="end">
-        <BubbleContent>Ho anche aggiornato i prezzi dei ricambi e aggiunto le note sui tempi di consegna per i clienti del nord.</BubbleContent>
+        <BubbleContent>I also updated the spare parts prices and added the delivery time notes for the customers in the north.</BubbleContent>
       </Bubble>
       <Bubble variant="muted">
-        <BubbleContent>Perfetto, grazie. <SendIcon className="inline size-3.5" /></BubbleContent>
+        <BubbleContent>Perfect, thanks. <SendIcon className="inline size-3.5" /></BubbleContent>
       </Bubble>
     </AppAccent>
   )
@@ -209,7 +208,7 @@ export const Overview: StoryObj = {
       <Row label="Calendar (red)">
         <CalendarHeader accent="red" />
       </Row>
-      <Row label="Memoria (teal)">
+      <Row label="Memory (teal)">
         <MemoryToolbar accent="teal" />
       </Row>
       <Row label="Clegra (blue)">
@@ -218,10 +217,10 @@ export const Overview: StoryObj = {
       <Row label="Icon buttons in one pill (gap = the pill's padding)">
         <ChatHeaderPill accent="blue" />
       </Row>
-      <Row label="Messaggi (green): a selected row and a selected control with faces">
+      <Row label="Messages (green): a selected row and a selected control with faces">
         <PeopleList accent="green" />
       </Row>
-      <Row label="Messaggi (green) and the assistant (blue)">
+      <Row label="Messages (green) and the assistant (blue)">
         <div className="flex flex-wrap gap-4">
           <Chat accent="green" />
           <Chat accent="blue" />

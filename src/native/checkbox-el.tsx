@@ -26,7 +26,7 @@ export function Checkbox({ name, checked, defaultChecked, onChange, "aria-label"
         setOwn(!on)
         onChange?.({ target: { checked: !on } })
       }}
-      style={{ width: 16, height: 16, borderRadius: 3, borderWidth: 1, borderColor: on ? colors.primary : colors.input, backgroundColor: on ? colors.primary : "transparent", alignItems: "center", justifyContent: "center" }}
+      style={{ width: 16, height: 16, borderRadius: 3, borderWidth: 1, borderColor: on ? colors.primary : colors.controlEdge, backgroundColor: on ? colors.primary : colors.field, alignItems: "center", justifyContent: "center" }}
     >
       {on && <CheckIcon size={12} color={colors.primaryForeground} />}
     </Pressable>

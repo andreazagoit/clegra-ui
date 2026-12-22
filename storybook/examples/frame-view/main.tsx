@@ -4,7 +4,7 @@
  * applies the look (light or dark, the account's scheme, the tokens, the
  * person's text size, the locale) and keeps the frame as tall as its content.
  * Bundle it into one HTML file and serve it from your MCP server as the
- * resource `ui://spedizioni/eta` (MIME `text/html;profile=mcp-app`).
+ * resource `ui://shipments/eta` (MIME `text/html;profile=mcp-app`).
  */
 import { useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
@@ -29,7 +29,7 @@ function EtaCard() {
   const load = () => {
     setFailed(false)
     host
-      .request("tools/call", { name: "spedizioni_eta", arguments: {} })
+      .request("tools/call", { name: "shipments_eta", arguments: {} })
       .then((result) => setEta((result as { structuredContent: Eta }).structuredContent))
       .catch(() => setFailed(true))
   }
@@ -39,19 +39,19 @@ function EtaCard() {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Non siamo riusciti a caricare la consegna</CardTitle>
-          <CardDescription>Riprova tra poco.</CardDescription>
+          <CardTitle>We couldn't load the delivery</CardTitle>
+          <CardDescription>Try again in a moment.</CardDescription>
         </CardHeader>
         <CardFooter>
           <Button variant="outline" onClick={load}>
-            Riprova
+            Try again
           </Button>
         </CardFooter>
       </Card>
     )
   if (!eta)
     return (
-      <div aria-busy="true" aria-label="Caricamento" className="flex flex-col gap-3">
+      <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-3">
         <Skeleton className="h-6 w-48" />
         <Skeleton className="h-24 w-full" />
       </div>
@@ -66,15 +66,15 @@ function EtaCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center gap-2">
-        <Badge variant="outline">In viaggio</Badge>
-        <span>Consegna prevista {day}</span>
+        <Badge variant="outline">In transit</Badge>
+        <span>Expected delivery {day}</span>
       </CardContent>
     </Card>
   )
 }
 
 createRoot(document.getElementById("root")!).render(
-  <ClegraProvider appInfo={{ name: "spedizioni-eta", version: "1.0.0" }}>
+  <ClegraProvider appInfo={{ name: "shipments-eta", version: "1.0.0" }}>
     <main className="p-4">
       <EtaCard />
     </main>

@@ -1,5 +1,5 @@
 import * as L from "lucide-react-native"
-import { Children, createContext, useContext, useId, useState, type ComponentType, type ReactNode } from "react"
+import { Children, createContext, useContext, useId, useState, type ComponentType } from "react"
 import { Pressable } from "react-native"
 
 import { ChevronDownIcon, wrapIcon, type IconProps } from "../native/icons"

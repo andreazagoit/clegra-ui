@@ -12,12 +12,14 @@
  *   accent      the fill: a primary button, a switch that is on, a progress bar, a checked box
  *   foreground  the text and icons on the fill
  *   text        the accent as text or a line on the page: links, the focus ring
+ * THE FILL IS ONE COLOUR ON SCREEN (owner, 2026-12-22): opaque, the same for the app's icon (a white glyph on it) and
+ * for everything filled with it (theme.css «THE GLASS FILL»), on every ground, in light and dark. So every accent but
+ * yellow has one fill in light and dark, with white on it.
  * A selected or active state (an active pill, a selected row, the open entry, a set filter, a tab, a segment) is the
  * fill with its foreground, solid like the primary button (owner, 2026-11-23: never a faded tint; theme.css
  * «THE SELECTED STATE»).
- * Every pair meets WCAG 2.2 AA (accents.test.ts computes them): foreground on accent, solid and as the glass fill
- * (the fill at 90% over the page's grounds: glass.css «THE GLASS FILL»), and text on the page's grounds
- * (background, card, muted) at least 4.5:1; the fill against the page's background at least 3:1 (non-text contrast
+ * Every pair meets WCAG 2.2 AA (accents.test.ts computes them): foreground on accent, and text on the page's grounds
+ * (background, card, muted), at least 4.5:1; the fill against the page's background at least 3:1 (non-text contrast
  * of a control).
  *
  * `blue` is Clegra's blue (src/brand/colors.css --palette-blue, Azzurro as text in dark): an app that declares no
@@ -38,50 +40,34 @@ export type AppAccentTone = { accent: string; foreground: string; text: string }
 export type AppAccentColors = { light: AppAccentTone; dark: AppAccentTone }
 
 const WHITE = "#FFFFFF"
-const BLACK = "#0A0A0A"
+const BLACK = "#17181B"
+
+/**
+ * An accent that carries white (owner, 2026-12-22: calm colours, the app's icon and its primary button the same): one
+ * fill for light and dark, as light as white text on it allows (4.5:1). `textLight` is a shade deeper, for text on a
+ * light page and its gray grounds; `textDark` a light tint, for text on a dark page.
+ */
+const solid = (fill: string, textLight: string, textDark: string): AppAccentColors => ({
+  light: { accent: fill, foreground: WHITE, text: textLight },
+  dark: { accent: fill, foreground: WHITE, text: textDark },
+})
 
 /** The palette, light and dark, hand-tuned (accents.test.ts holds every pair to WCAG AA). */
 export const appAccentColors: Readonly<Record<AppAccentName, AppAccentColors>> = {
-  blue: {
-    light: { accent: "#2D4BEE", foreground: WHITE, text: "#2D4BEE" },
-    dark: { accent: "#2D4BEE", foreground: WHITE, text: "#8FA2FF" },
-  },
-  indigo: {
-    light: { accent: "#4F46E5", foreground: WHITE, text: "#4338CA" },
-    dark: { accent: "#5850EC", foreground: WHITE, text: "#A5B4FC" },
-  },
-  purple: {
-    light: { accent: "#8B2FD9", foreground: WHITE, text: "#7E22CE" },
-    dark: { accent: "#9340E0", foreground: WHITE, text: "#C9A6FF" },
-  },
-  pink: {
-    light: { accent: "#C81E73", foreground: WHITE, text: "#BE185D" },
-    dark: { accent: "#D42A82", foreground: WHITE, text: "#F9A8D4" },
-  },
-  red: {
-    light: { accent: "#D02424", foreground: WHITE, text: "#C81E1E" },
-    dark: { accent: "#E0302F", foreground: WHITE, text: "#FCA5A5" },
-  },
-  orange: {
-    light: { accent: "#EA580C", foreground: BLACK, text: "#B33E05" },
-    dark: { accent: "#FB8C3C", foreground: BLACK, text: "#FB8C3C" },
-  },
+  blue: solid("#2D4BEE", "#2D4BEE", "#8FA2FF"),
+  indigo: solid("#636DD1", "#555DC0", "#ACB8FE"),
+  purple: solid("#8450C8", "#814CC4", "#CBACFE"),
+  pink: solid("#C34A84", "#B43C77", "#FC9BC3"),
+  red: solid("#CD4945", "#C03A3A", "#FFA099"),
+  orange: solid("#C3551C", "#B44702", "#FEA47D"),
+  // Yellow can't: dark enough for white it is an olive brown. It keeps black, and is no app icon's ground.
   yellow: {
     light: { accent: "#B88300", foreground: BLACK, text: "#875A00" },
     dark: { accent: "#FACC15", foreground: BLACK, text: "#FACC15" },
   },
-  green: {
-    light: { accent: "#127535", foreground: WHITE, text: "#15803D" },
-    dark: { accent: "#34C759", foreground: BLACK, text: "#4ADE80" },
-  },
-  teal: {
-    light: { accent: "#0F716A", foreground: WHITE, text: "#0F766E" },
-    dark: { accent: "#2DD4BF", foreground: BLACK, text: "#2DD4BF" },
-  },
-  gray: {
-    light: { accent: "#636363", foreground: WHITE, text: "#5C5C5C" },
-    dark: { accent: "#6B6B6B", foreground: WHITE, text: "#A3A3A3" },
-  },
+  green: solid("#348551", "#227644", "#94CEA4"),
+  teal: solid("#218384", "#027476", "#89CCCD"),
+  gray: solid("#75757F", "#66666E", "#BDBDC5"),
 }
 
 /** Is this one of the palette's names? */

@@ -235,13 +235,15 @@ export function Frame() {
   return (
     <SiteShell
       link={Link}
-      brand={{ name: "Orders app", icon: InboxIcon, href: "/site" }}
       title="Orders"
-      label="Orders app sections"
-      sections={[{ id: "main", items: [{ id: "home", label: "Home", href: "/site", icon: HouseIcon }, { id: "orders", label: "Orders", href: "/site", icon: InboxIcon, active: true }] }]}
-      footer={[{ id: "settings", label: "Settings", href: "/site", icon: SettingsIcon }]}
-      menuLabel="Open menu"
-      closeLabel="Close"
+      sidebar={{
+        brand: { name: "Orders app", icon: InboxIcon, href: "/site" },
+        label: "Orders app sections",
+        sections: [{ id: "main", items: [{ id: "home", label: "Home", href: "/site", icon: HouseIcon }, { id: "orders", label: "Orders", href: "/site", icon: InboxIcon, active: true }] }],
+        footer: [{ id: "settings", label: "Settings", href: "/site", icon: SettingsIcon }],
+        menuLabel: "Open menu",
+        closeLabel: "Close",
+      }}
     >
       <div className="px-(--shell-gutter) py-8">
         <ShellPage title="Orders" description="The site's page.">

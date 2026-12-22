@@ -69,9 +69,23 @@ export type Derived = {
   more: ArtifactAction[]
 }
 
-const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" })
-const plain = new Intl.NumberFormat("it-IT")
-const day = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+/** The locale amounts, numbers and dates are written in when the host gives none (BCP 47). */
+export const DEFAULT_RECORD_LOCALE = "en-GB"
+
+const formatters = new Map<string, { euro: Intl.NumberFormat; plain: Intl.NumberFormat; day: Intl.DateTimeFormat }>()
+/** The record's formatters for a locale (made once per locale). */
+function formattersOf(locale: string) {
+  let kept = formatters.get(locale)
+  if (!kept) {
+    kept = {
+      euro: new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }),
+      plain: new Intl.NumberFormat(locale),
+      day: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+    }
+    formatters.set(locale, kept)
+  }
+  return kept
+}
 
 const at = (data: Data, path: string): unknown => path.split(".").reduce<unknown>((value, key) => (typeof value === "object" && value !== null ? (value as Data)[key] : undefined), data)
 
@@ -86,9 +100,11 @@ export const fill = (template: string, data: Data) =>
     .replace(/\s{2,}/g, " ")
     .trim()
 
-export function format(value: unknown, as: ColumnFormat | undefined, labels?: Record<string, string>): string {
+/** A value as text, in `locale` (BCP 47; English by default). */
+export function format(value: unknown, as: ColumnFormat | undefined, labels?: Record<string, string>, locale: string = DEFAULT_RECORD_LOCALE): string {
   if (value == null || value === "") return "—"
   if (as === "record") return ""
+  const { euro, plain, day } = formattersOf(locale)
   if (as === "money" && typeof value === "number") return euro.format(value)
   if (as === "number" && typeof value === "number") return plain.format(value)
   if (as === "date") {
@@ -107,12 +123,15 @@ export const SURFACE_RULES: Record<Surface, { roles: readonly (keyof Roles)[]; f
   spoken: { roles: ["title", "status", "amount"], fields: 0, actions: 0, note: "The `summary` sentence, else «{type} {title}, {status}, {amount}». Never actions." },
 }
 
-export function derive(type: ArtifactType, data: Data, surface: Surface, labels: Labels = {}, options: { prices?: boolean } = {}): Derived {
+/** `options.locale`: the person's (BCP 47) for amounts, numbers and dates; English by default. */
+export function derive(type: ArtifactType, data: Data, surface: Surface, labels: Labels = {}, options: { prices?: boolean; locale?: string } = {}): Derived {
   const { roles } = type
+  const locale = options.locale ?? DEFAULT_RECORD_LOCALE
+  const { euro, plain } = formattersOf(locale)
   const rule = SURFACE_RULES[surface]
   const has = (role: keyof Roles) => rule.roles.includes(role)
   const prices = options.prices !== false
-  const column = (c: Column) => ({ label: c.label, text: format(data[c.field], c.format, c.labels ? labels[c.labels] : undefined), format: c.format })
+  const column = (c: Column) => ({ label: c.label, text: format(data[c.field], c.format, c.labels ? labels[c.labels] : undefined, locale), format: c.format })
   const visible = (c: Column) => prices || c.format !== "money"
   const out: Derived = { title: fill(roles.title, data), fields: [], groups: [], actions: [], more: [] }
   if (roles.subtitle && has("subtitle")) out.subtitle = fill(roles.subtitle, data)
@@ -122,7 +141,7 @@ export function derive(type: ArtifactType, data: Data, surface: Surface, labels:
   }
   if (roles.amount && has("amount") && prices && typeof data[roles.amount.field] === "number") out.amount = euro.format(data[roles.amount.field] as number)
   if (roles.quantity && has("quantity") && typeof data[roles.quantity.field] === "number") out.quantity = `${plain.format(data[roles.quantity.field] as number)}${roles.quantity.unit ? ` ${roles.quantity.unit}` : ""}`
-  if (roles.date && has("date") && data[roles.date.field]) out.date = format(data[roles.date.field], "date")
+  if (roles.date && has("date") && data[roles.date.field]) out.date = format(data[roles.date.field], "date", undefined, locale)
   if (roles.person && has("person") && data[roles.person.field]) out.person = String(data[roles.person.field])
   if (roles.place && has("place") && data[roles.place.field]) out.place = String(data[roles.place.field])
   if (roles.image && has("image") && data[roles.image.field]) out.image = String(data[roles.image.field])
@@ -144,19 +163,19 @@ export function derive(type: ArtifactType, data: Data, surface: Surface, labels:
 }
 
 /** The one sentence: the type's `summary`, else derived. */
-export function spoken(type: ArtifactType, data: Data, labels: Labels = {}, options: { prices?: boolean } = {}): string {
+export function spoken(type: ArtifactType, data: Data, labels: Labels = {}, options: { prices?: boolean; locale?: string } = {}): string {
   if (type.summary) return fill(type.summary, data)
   const d = derive(type, data, "spoken", labels, options)
   return [`${type.name} ${d.title}`, d.status?.text, d.amount].filter(Boolean).join(", ")
 }
 
-/** «10:42» today, «10 nov, 10:42» another day: when the host last had a valid answer. Null when it never had one, or the time can't be read. */
-export function contactTime(lastContact: string | null | undefined, now: Date = new Date()): string | null {
+/** «10:42» today, «10 Nov, 10:42» another day (in `locale`): when the host last had a valid answer. Null when it never had one, or the time can't be read. */
+export function contactTime(lastContact: string | null | undefined, now: Date = new Date(), locale: string = DEFAULT_RECORD_LOCALE): string | null {
   if (!lastContact) return null
   const date = new Date(lastContact)
   if (Number.isNaN(date.getTime())) return null
   const sameDay = date.toDateString() === now.toDateString()
-  return new Intl.DateTimeFormat("it-IT", sameDay ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date)
+  return new Intl.DateTimeFormat(locale, sameDay ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date)
 }
 
 /**
@@ -167,11 +186,23 @@ export function contactTime(lastContact: string | null | undefined, now: Date = 
  */
 /**
  * The words of those states, as templates with «{app}» and «{when}»: the
- * library's own Italian unless the host gives them in the person's language
- * (RecordWordsProvider in records/record.tsx).
+ * library's own English unless the host gives them in the person's language
+ * (RecordWordsProvider in records/record.tsx); the Italian ones ship too.
  */
 /** `notLinked`/`link`: an app that signs people in itself, whose account the viewer has not linked (spec §9.3). */
 export type StateWords = { noAccess: string; askAccess: string; notLinked: string; link: string; gone: string; unreachable: string; lastContact: string; retry: string; uninstalled: string }
+
+export const ENGLISH_STATE_WORDS: StateWords = {
+  noAccess: "You don't have access to this {app} content",
+  askAccess: "Ask for access",
+  gone: "This item no longer exists",
+  unreachable: "{app} can't be reached",
+  lastContact: "Last contact {when}",
+  retry: "Retry",
+  uninstalled: "{app} is no longer installed",
+  notLinked: "Link your {app} account to see it",
+  link: "Link account",
+}
 
 export const ITALIAN_STATE_WORDS: StateWords = {
   noAccess: "Non hai accesso a questo contenuto di {app}",
@@ -189,7 +220,7 @@ export function stateMessage(
   state: Exclude<State, "ok">,
   type: { app: string; name?: string },
   lastContact?: string | null,
-  words: StateWords = ITALIAN_STATE_WORDS,
+  words: StateWords = ENGLISH_STATE_WORDS,
 ): { title: string; hint?: string; action?: string } {
   const values = { app: type.app, when: lastContact ?? "" }
   switch (state) {

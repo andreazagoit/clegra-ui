@@ -21,7 +21,7 @@ export type SegmentedItem<T extends string> = {
   label: string
   /** An svg element: beside the words, or alone with `iconOnly`. */
   icon?: React.ReactNode
-  /** The tooltip's words, when they say more than the label («Mostra come elenco»). */
+  /** The tooltip's words, when they say more than the label («Show as list»). */
   hint?: string
   /** The shortcut shown in the tooltip («V», «⌘1»). */
   keys?: string | null

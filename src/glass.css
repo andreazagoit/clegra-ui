@@ -1,7 +1,7 @@
 /*
  * CLEGRA'S FROSTED BLUR (owner, 2026-11-12: «su web semplicemente usiamo il
  * blur al posto del glass»): a translucent tint of the surface + backdrop
- * blur and saturation, a hairline edge, a soft shadow. Two levels only,
+ * blur, a hairline edge that carries it, barely a shadow (owner, 2026-12-22). Two levels only,
  * regular and thick; no Liquid Glass effects (no rims, refraction or sheens).
  * The Clegra layer of the Apple-style design system (approved
  * 2026-11-12). The tokens are in the theme (src/brand/theme.css:
@@ -22,7 +22,7 @@
   background-color: var(--glass);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: inset 0 0 0 0.5px var(--glass-stroke), var(--glass-shadow);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke), var(--glass-shadow);
 }
 
 /*
@@ -48,7 +48,7 @@
  */
 .surface-panel {
   background-color: var(--panel);
-  box-shadow: inset 0 0 0 0.5px var(--glass-stroke);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke);
 }
 
 /* Thick: menus, popovers, the composer. */
@@ -56,10 +56,54 @@
   background-color: var(--glass-thick);
   -webkit-backdrop-filter: var(--glass-blur-thick);
   backdrop-filter: var(--glass-blur-thick);
-  box-shadow: inset 0 0 0 0.5px var(--glass-stroke), var(--panel-shadow);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke), var(--panel-shadow);
 }
 
 /* The one primary action of a page (the header's tinted pill) is THE GLASS FILL (brand/theme.css, `.glass-fill`). */
+
+/*
+ * THE FIELD (owner, 2026-12-18): every place one types (an input, a textarea, an input group, a select's trigger, the
+ * chat's composer) has a plain fill and a clear 1 px edge (--field, --field-stroke: brand/theme.css), the
+ * same in every app, never its tint; focused, the edge much stronger, neutral too. Outside Tailwind's layers on
+ * purpose, over the components' own ground.
+ */
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"], [data-slot="composer"]) {
+  background-color: var(--field);
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--field-stroke);
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):focus-visible,
+:is([data-slot="input-group"], [data-slot="composer"]):focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--field-focus);
+  --tw-ring-color: transparent;
+}
+:is([data-slot="input"], [data-slot="textarea"], [data-slot="input-group"], [data-slot="select-trigger"])[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1px var(--destructive);
+}
+/* The field inside a composer or a group draws nothing: the box around it is the one edge. */
+:is([data-slot="composer"], [data-slot="input-group"]) :is([data-slot="input"], [data-slot="textarea"]):not([aria-invalid="true"]) {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/*
+ * AN APP'S COLUMN (owner, 2026-12-18): a column after the rail (`data-app-column`: Clegra's sidebar, a page's docked
+ * list) is neutral in every app: inside it the app's accent roles fall back to the text's own colours, so its
+ * selected controls, its focus and its links carry no tint. The page beside it keeps the app's accent.
+ */
+[data-app-column] {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --ring: var(--field-focus);
+  --link: var(--foreground);
+  --sidebar-primary: var(--foreground);
+  --sidebar-primary-foreground: var(--background);
+  --sidebar-ring: var(--field-focus);
+  --sidebar-active: var(--foreground);
+  --app-accent-text: var(--foreground);
+  --selected: var(--foreground);
+  --on-selected: var(--background);
+}
 
 /*
  * The scroll edge: one per scroller, under the floating header. The content
@@ -154,7 +198,7 @@ html[data-glass="opaque"] .scroll-edge {
   background-color: var(--head);
   -webkit-backdrop-filter: var(--head-blur);
   backdrop-filter: var(--head-blur);
-  box-shadow: inset 0 0 0 0.5px var(--hairline-strong), 0 1px 2px color-mix(in srgb, var(--palette-neutral-950) 4%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--hairline-strong);
   pointer-events: none;
 }
 .glass-table::after {
@@ -164,7 +208,7 @@ html[data-glass="opaque"] .scroll-edge {
   z-index: -1;
   background-color: var(--card);
   border-radius: var(--radius-card);
-  box-shadow: 0 0 0 0.5px var(--hairline-strong), 0 1px 2px color-mix(in srgb, var(--palette-neutral-950) 4%, transparent);
+  box-shadow: 0 0 0 0.5px var(--hairline-strong);
   pointer-events: none;
 }
 .glass-table [data-slot="table-container"] {
@@ -183,7 +227,7 @@ html[data-glass="opaque"] .scroll-edge {
   padding-inline: 0.875rem;
   padding-bottom: var(--table-head-gap);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--muted-foreground);
   background-color: transparent;
   border-bottom: 0;
@@ -228,14 +272,14 @@ html[data-glass="opaque"] .scroll-edge {
   background-color: var(--card);
   color: var(--card-foreground);
   border-radius: var(--radius-card);
-  box-shadow: 0 0 0 0.5px var(--hairline-strong), 0 1px 2px color-mix(in srgb, var(--palette-neutral-950) 4%, transparent);
+  box-shadow: 0 0 0 0.5px var(--hairline-strong);
 }
 
 /*
  * shadcn's components get the shape from here, by their data-slot (the
  * components themselves stay as shadcn made them): capsule buttons, menus and
  * popovers on thick glass with radius 16 and 30 px rows of radius 9, the
- * selection in solid Blu as macOS.
+ * highlighted row a neutral fill.
  */
 [data-slot="button"] {
   border-radius: var(--radius-button);
@@ -249,7 +293,7 @@ html[data-glass="opaque"] .scroll-edge {
   background-color: var(--glass-thick);
   -webkit-backdrop-filter: var(--glass-blur-thick);
   backdrop-filter: var(--glass-blur-thick);
-  box-shadow: inset 0 0 0 0.5px var(--glass-stroke), var(--panel-shadow);
+  box-shadow: inset 0 0 0 1px var(--glass-stroke), var(--panel-shadow);
   border-color: transparent;
 }
 :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="menubar-item"], [data-slot="context-menu-item"]) {
@@ -257,11 +301,8 @@ html[data-glass="opaque"] .scroll-edge {
   border-radius: var(--radius-menu-row);
 }
 :is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"], [data-slot="menubar-item"], [data-slot="context-menu-item"]):is([data-highlighted], [data-popup-open]):not([data-variant="destructive"]) {
-  background-color: var(--primary);
-  color: var(--primary-foreground);
-}
-:is([data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-sub-trigger"], [data-slot="dropdown-menu-checkbox-item"], [data-slot="dropdown-menu-radio-item"]):is([data-highlighted], [data-popup-open]):not([data-variant="destructive"]) * {
-  color: currentColor;
+  background-color: var(--fill-strong);
+  color: var(--foreground);
 }
 
 /*

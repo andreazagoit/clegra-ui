@@ -24,7 +24,7 @@ type Data = Record<`data-${string}`, string>
 export type ConfirmSwitchDialog = {
   title: string
   description: React.ReactNode
-  /** The confirming button's words («Attiva», «Apri le registrazioni»). */
+  /** The confirming button's words («Turn on», «Open sign-ups»). */
   confirm: string
   cancel: string
   /** A destructive confirmation is red, never Blu (the design system §8, «Sheets and dialogs»). */
@@ -40,8 +40,8 @@ export type ConfirmSwitchDialog = {
  * saves, says how it went (a toast) and refreshes.
  *
  * ```tsx
- * <ConfirmSwitch checked={on} label="Sito in manutenzione" confirmWhen="on"
- *   dialog={{ title, description, confirm: "Attiva", cancel: "Annulla", tone: "destructive" }}
+ * <ConfirmSwitch checked={on} label="Site under maintenance" confirmWhen="on"
+ *   dialog={{ title, description, confirm: "Turn on", cancel: "Cancel", tone: "destructive" }}
  *   pendingLabel="Un momento…" onChange={(next) => save(next)} />
  * ```
  */

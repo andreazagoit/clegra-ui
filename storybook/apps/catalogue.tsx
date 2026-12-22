@@ -117,7 +117,7 @@ export function RecordCard({ kit, type, data, labels, prices }: RecordProps) {
               </Button>
             ))}
             {d.more.length ? (
-              <Button size="sm" variant="ghost" aria-label={`Altre azioni: ${d.more.map((a) => a.label).join(", ")}`}>
+              <Button size="sm" variant="ghost" aria-label={`More actions: ${d.more.map((a) => a.label).join(", ")}`}>
                 ⋯
               </Button>
             ) : null}
@@ -145,11 +145,11 @@ export function RecordDetail({ kit, type, data, labels, prices }: RecordProps) {
         {d.subtitle ? <Span className="text-sm text-muted-foreground">{d.subtitle}</Span> : null}
       </Div>
       <Div className="flex flex-row flex-wrap items-center gap-6">
-        {d.amount ? <Labelled kit={kit} label="Importo" value={d.amount} /> : null}
-        {d.quantity ? <Labelled kit={kit} label="Quantità" value={d.quantity} /> : null}
-        {d.date ? <Labelled kit={kit} label="Data" value={d.date} /> : null}
-        {d.person ? <Labelled kit={kit} label="Persona" value={d.person} /> : null}
-        {d.place ? <Labelled kit={kit} label="Luogo" value={d.place} /> : null}
+        {d.amount ? <Labelled kit={kit} label="Amount" value={d.amount} /> : null}
+        {d.quantity ? <Labelled kit={kit} label="Quantity" value={d.quantity} /> : null}
+        {d.date ? <Labelled kit={kit} label="Date" value={d.date} /> : null}
+        {d.person ? <Labelled kit={kit} label="Person" value={d.person} /> : null}
+        {d.place ? <Labelled kit={kit} label="Place" value={d.place} /> : null}
       </Div>
       {d.progress !== undefined ? <Progress value={Math.round(d.progress * 100)} /> : null}
       {d.groups.map((g) => (
@@ -185,7 +185,7 @@ export function RecordSpoken({ kit, type, data, labels, prices }: RecordProps) {
   const { Div, Span } = kit
   return (
     <Div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
-      <Span className="text-xs text-muted-foreground">Clegra dice</Span>
+      <Span className="text-xs text-muted-foreground">Clegra says</Span>
       <Span className="text-sm">«{spoken(type, data, labels, { prices })}»</Span>
     </Div>
   )
@@ -199,7 +199,7 @@ export function RecordState({ kit, type, state, surface = "card" }: { kit: Kit; 
   if (surface === "spoken")
     return (
       <Div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
-        <Span className="text-xs text-muted-foreground">Clegra dice</Span>
+        <Span className="text-xs text-muted-foreground">Clegra says</Span>
         <Span className="text-sm">«{[m.title, m.hint].filter(Boolean).join(". ")}.»</Span>
       </Div>
     )
@@ -334,8 +334,8 @@ export function TimelineComponent({ kit, type, rows, labels }: { kit: Kit; type:
 
 export type FormFieldSpec = { id: string; label: string; type: "text" | "long-text" | "number" | "date" | "choice"; required?: boolean; options?: readonly string[]; hint?: string; error?: string; value?: string }
 
-/** `form`: one declared action as a form built from its input schema. Submitting goes through «Conferma». */
-export function FormComponent({ kit, title, fields, submitLabel = "Invia" }: { kit: Kit; title?: string; fields: readonly FormFieldSpec[]; submitLabel?: string }) {
+/** `form`: one declared action as a form built from its input schema. Submitting goes through «Confirm». */
+export function FormComponent({ kit, title, fields, submitLabel = "Send" }: { kit: Kit; title?: string; fields: readonly FormFieldSpec[]; submitLabel?: string }) {
   const { FieldSet, FieldLegend, FieldGroup, Field, FieldLabel, FieldDescription, FieldError, Input, Textarea, Button, Div } = kit
   return (
     <Div className="flex w-full max-w-md flex-col gap-4">
@@ -355,7 +355,7 @@ export function FormComponent({ kit, title, fields, submitLabel = "Invia" }: { k
                   id={`${kit.platform}-${f.id}`}
                   defaultValue={f.value}
                   inputMode={f.type === "number" ? "decimal" : undefined}
-                  placeholder={f.type === "date" ? "gg/mm/aaaa" : f.type === "choice" ? f.options?.join(" · ") : undefined}
+                  placeholder={f.type === "date" ? "dd/mm/yyyy" : f.type === "choice" ? f.options?.join(" · ") : undefined}
                   aria-invalid={f.error ? true : undefined}
                 />
               )}
@@ -371,11 +371,11 @@ export function FormComponent({ kit, title, fields, submitLabel = "Invia" }: { k
 }
 
 /** The four states every data view has beside its data. */
-export function ViewState({ kit, state, app = "Spedizioni" }: { kit: Kit; state: "loading" | "empty" | "error" | "unreachable"; app?: string }): ReactNode {
+export function ViewState({ kit, state, app = "Shipments" }: { kit: Kit; state: "loading" | "empty" | "error" | "unreachable"; app?: string }): ReactNode {
   const { Div, Skeleton, Empty, EmptyHeader, EmptyMedia, EmptyTitle, EmptyDescription, EmptyContent, Button, Alert, AlertTitle, AlertDescription, icons } = kit
   if (state === "loading")
     return (
-      <Div className="flex w-full flex-col gap-3" aria-busy="true" aria-label="Caricamento">
+      <Div className="flex w-full flex-col gap-3" aria-busy="true" aria-label="Loading">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-12 w-full" />
@@ -389,29 +389,29 @@ export function ViewState({ kit, state, app = "Spedizioni" }: { kit: Kit; state:
           <EmptyMedia variant="icon">
             <icons.Inbox />
           </EmptyMedia>
-          <EmptyTitle>Nessuna spedizione</EmptyTitle>
-          <EmptyDescription>Le spedizioni compaiono qui appena ne crei una.</EmptyDescription>
+          <EmptyTitle>No shipments yet</EmptyTitle>
+          <EmptyDescription>Shipments show up here as soon as you create one.</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button size="sm">Nuova spedizione</Button>
+          <Button size="sm">New shipment</Button>
         </EmptyContent>
       </Empty>
     )
   if (state === "error")
     return (
       <Alert variant="destructive">
-        <AlertTitle>Non siamo riusciti a caricare le spedizioni</AlertTitle>
-        <AlertDescription>Riprova tra poco. Se continua, scrivi a chi gestisce {app}.</AlertDescription>
+        <AlertTitle>We couldn't load the shipments</AlertTitle>
+        <AlertDescription>Try again in a moment. If it keeps happening, contact whoever runs {app}.</AlertDescription>
       </Alert>
     )
   return (
     <Div className="flex w-full flex-col gap-3 rounded-xl border border-dashed border-border p-4">
       <Div className="flex flex-col gap-0.5">
-        <kit.Span className="text-sm font-medium">{app} non raggiungibile</kit.Span>
-        <kit.Span className="text-sm text-muted-foreground">Ultimo contatto 10:42. Nessun dato vecchio viene mostrato come attuale.</kit.Span>
+        <kit.Span className="text-sm font-medium">{app} unreachable</kit.Span>
+        <kit.Span className="text-sm text-muted-foreground">Last contact 10:42. No old data is shown as current.</kit.Span>
       </Div>
       <Button size="sm" variant="outline" className="self-start">
-        Riprova
+        Try again
       </Button>
     </Div>
   )

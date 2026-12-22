@@ -65,7 +65,7 @@ export type ClegraTheme = {
   /** CSS custom properties with their leading `--`, as the host sent them (checked). */
   variables: Record<string, string>
   textScale: number
-  /** BCP 47, e.g. "it-IT". */
+  /** BCP 47, e.g. "en-GB". */
   locale: string
   timeZone?: string
   platform: "web" | "desktop" | "mobile"
@@ -82,7 +82,7 @@ export const DEFAULT_THEME: ClegraTheme = {
   mode: "light",
   variables: {},
   textScale: 1,
-  locale: "it-IT",
+  locale: "en-GB",
   platform: "web",
   os: null,
   reducedMotion: false,

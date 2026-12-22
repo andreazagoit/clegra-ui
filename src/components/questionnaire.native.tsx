@@ -265,7 +265,7 @@ export function QuestionnaireChoice({ className = "", value, checked, defaultChe
   }
   return (
     <Pressable role={radio ? "radio" : "checkbox"} aria-checked={on} aria-disabled={off} disabled={off} onPress={press} onHoverIn={() => setHover(true)} onHoverOut={() => setHover(false)} style={[parsed.view, { opacity: off ? 0.5 : 1 }]}>
-      <View style={{ width: 16, height: 16, flexShrink: 0, transform: [{ translateY: described ? 2 : 1.8 }], borderRadius: radio ? 9999 : 5, borderWidth: 1, borderColor: on ? colors.primary : "transparent", backgroundColor: on ? colors.primary : colors.input, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ width: 16, height: 16, flexShrink: 0, transform: [{ translateY: described ? 2 : 1.8 }], borderRadius: radio ? 9999 : 5, borderWidth: 1, borderColor: on ? colors.primary : colors.controlEdge, backgroundColor: on ? colors.primary : colors.field, alignItems: "center", justifyContent: "center" }}>
         {on ? radio ? <View style={{ width: dark ? 10 : 8, height: dark ? 10 : 8, borderRadius: 9999, backgroundColor: colors.primaryForeground }} /> : <CheckIcon size={14} color={colors.primaryForeground} /> : null}
       </View>
       <Div data-slot="questionnaire-choice-label" className={`flex flex-col flex-1 min-w-0 gap-1 text-sm ${className}`}>

@@ -1,6 +1,6 @@
 // THE ACCENTS' FILES: writes src/brand/accents.css from the palette in src/brand/accents.ts (the one place its colours
-// are written), and the palette's swatches the SDK's docs show (../sdk/docs/accents.svg: the SDK names the accents but
-// ships no colours). `npm run accents`; src/brand/accents.test.ts fails while a file on disk is not this output.
+// are written), and the palette's swatches the SDK's docs show (../sdk/docs/accents.svg: the SDK's docs show the
+// palette, the SDK ships no colours). `npm run accents`; src/brand/accents.test.ts fails while a file on disk is not this output.
 import { writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
@@ -22,7 +22,7 @@ export function accentsSvg(): string {
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="150" viewBox="0 0 ${width} 150" font-family="Inter, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12">`,
     `<title>The apps' accents: ${APP_ACCENT_NAMES.join(", ")}, in light (above) and dark (below)</title>`,
-    `<rect width="${width}" height="75" fill="#FFFFFF"/><rect y="75" width="${width}" height="75" fill="#0A0A0A"/>`,
+    `<rect width="${width}" height="75" fill="#FFFFFF"/><rect y="75" width="${width}" height="75" fill="#101113"/>`,
     ...rows,
     "</svg>",
     "",
@@ -44,7 +44,7 @@ export function accentsCss(): string {
  * Every app has its own tint, one of the palette's names: \`data-app-accent="<name>"\` on the app's area (the shell's
  * <SiteShell accent>, <AppAccent>) sets --app-accent, --app-accent-foreground and --app-accent-text, and points
  * the theme's roles of the app's own controls at them: the primary button, a switch, a progress bar, a checked box
- * and every selected state (--primary: theme.css «THE SELECTED STATE»), links and the focus ring (--link, --ring).
+ * (--primary; what is selected is neutral: theme.css «THE SELECTED CONTROL»), links and the focus ring (--link, --ring).
  * shadcn's components are not touched: they read those roles.
  * Outside an app's area (Clegra's rail, the account menu, the Faccina, the assistant) the roles stay Clegra's blue;
  * the status colours (--destructive, --success, --warning) are never the accent's.
@@ -74,7 +74,7 @@ ${declarations(base.dark)}
   --sidebar-ring: var(--app-accent-text);
   --sidebar-active: var(--app-accent-text);
 }
-/* The accent as text is --app-accent-text (a light fill, yellow or orange, is not text on white). */
+/* The accent as text is --app-accent-text (on a dark page a fill is too deep to be text). */
 [data-app-accent] .text-primary {
   color: var(--app-accent-text);
 }

@@ -4,7 +4,7 @@ import { Children, createContext, isValidElement, useContext, useEffect, useStat
 import { ScrollView, StyleSheet, View } from "react-native"
 
 import { wrapIcon, type IconProps } from "../native/icons"
-import { fonts, useColors } from "../native/theme"
+import { fonts, useColors, useResolvedTheme } from "../native/theme"
 import { Div, Span, type BoxProps } from "../primitives.native"
 import { Button, type ButtonProps } from "./button.native"
 
@@ -28,9 +28,10 @@ const lineHeight = (size: Size) => (size === "sm" ? 19.5 : 22.75)
  */
 export function CodeBlock({ className = "", variant = "default", size = "default", style, children, ...props }: BoxProps & { variant?: Variant | null; size?: Size }) {
   const colors = useColors()
+  const dark = useResolvedTheme() === "dark"
   const v = variant ?? "default"
   const types = Children.toArray(children).filter(isValidElement).map((child) => child.type)
-  const ring = v === "destructive" ? `${colors.destructive}26` : colors.foreground === "#fafafa" ? "rgba(250,250,250,0.1)" : "rgba(10,10,10,0.05)"
+  const ring = v === "destructive" ? `${colors.destructive}26` : `${colors.foreground}${dark ? "1A" : "0D"}`
   return (
     <BlockContext.Provider value={{ size, variant: v, header: types.includes(CodeBlockHeader), footer: types.includes(CodeBlockFooter) }}>
       <Div data-slot="code-block" {...props} className={`relative flex w-full min-w-0 flex-col overflow-hidden ${size === "sm" ? "rounded-xl text-xs" : "rounded-2xl text-sm"} ${v === "destructive" ? "bg-destructive/5 text-destructive dark:bg-destructive/10" : "bg-muted text-foreground"} ${className}`} style={style}>
@@ -81,7 +82,7 @@ export function CodeBlockCopyButton({ value, variant = "ghost", size = "icon-xs"
     const timeout = setTimeout(() => setCopied(false), 2000)
     return () => clearTimeout(timeout)
   }, [copied])
-  const floating = header ? undefined : { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.foreground === "#fafafa" ? "rgba(250,250,250,0.1)" : "rgba(10,10,10,0.1)" }
+  const floating = header ? undefined : { backgroundColor: colors.background, borderWidth: 1, borderColor: `${colors.foreground}1A` }
   return (
     <Button
       data-slot="code-block-copy-button"
@@ -92,6 +93,7 @@ export function CodeBlockCopyButton({ value, variant = "ghost", size = "icon-xs"
       style={floating}
       onClick={(event) => {
         onClick?.(event)
+        // best-effort: a refused clipboard leaves the copy icon (no tick), which is how the person sees nothing was copied.
         copy(value).then(() => setCopied(true)).catch(() => {})
       }}
       {...props}

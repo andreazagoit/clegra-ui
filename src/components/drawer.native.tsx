@@ -79,7 +79,7 @@ export function DrawerContent({ className = "", children }: BoxProps) {
   return (
     <Portal>
       <DrawerCtx.Provider value={drawer}>
-        {drawer.modal === true ? <Pressable accessibilityLabel="Chiudi" onPress={() => drawer.setOpen(false)} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.3)" }]} /> : null}
+        {drawer.modal === true ? <Pressable accessibilityLabel="Close" onPress={() => drawer.setOpen(false)} style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.3)" }]} /> : null}
         <Animated.View {...pan.panHandlers} role="dialog" style={[styles.panel, edge, ({ userSelect: "none" } as ViewStyle), { flexDirection: x ? "row" : "column", backgroundColor: colors.popover, borderColor: colors.popover, transform: x ? [{ translateX: translate }] : [{ translateY: translate }] }]}>
           {drawer.showSwipeHandle && dir !== "up" && dir !== "left" ? <DrawerSwipeHandle /> : null}
           <Div className={`flex flex-col flex-1 min-h-0 overflow-hidden text-sm text-popover-foreground ${className}`} style={{ borderRadius: 36 }}>

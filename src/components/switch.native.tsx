@@ -42,7 +42,7 @@ export function Switch({ checked, defaultChecked, onCheckedChange, disabled, nam
         setOwn(!on)
         onCheckedChange?.(!on)
       }}
-      style={{ width: box.width, height: box.height, borderRadius: 999, borderWidth: 2, borderColor: on ? colors.primary : "transparent", backgroundColor: on ? colors.primary : colors.input, justifyContent: "center", opacity: disabled ? 0.5 : 1 }}
+      style={{ width: box.width, height: box.height, borderRadius: 999, borderWidth: on ? 2 : 1, padding: on ? 0 : 1, borderColor: on ? colors.primary : colors.controlEdge, backgroundColor: on ? colors.primary : colors.input, justifyContent: "center", opacity: disabled ? 0.5 : 1 }}
     >
       <View style={{ width: thumbWidth, height: thumbHeight, borderRadius: 999, backgroundColor: dark ? (on ? colors.primaryForeground : colors.foreground) : colors.background, transform: [{ translateX: on ? thumbWidth - 8 : 0 }], shadowColor: "#000", shadowOpacity: 0.1, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }} />
     </Pressable>

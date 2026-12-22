@@ -38,7 +38,7 @@ export function Anchored({ rect, side = "bottom", align = "center", sideOffset =
   top = Math.max(8, Math.min(top, screen.height - h - 8))
   return (
     <>
-      {onClose && <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Chiudi" />}
+      {onClose && <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" />}
       <Pressable
         accessibilityRole="none"
         onPress={() => {}}

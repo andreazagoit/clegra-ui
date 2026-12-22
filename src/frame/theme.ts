@@ -43,10 +43,10 @@ const ROLES: Record<string, (c: Colors, mode: ClegraMode) => string> = {
   link: (c) => c.link,
   success: (c) => c.emerald,
   warning: (c) => c.amber,
-  /* The one accent: the «sì» and a figure to notice. Never a second brand colour. */
+  /* The «sì» and a count to notice: Clegra's blue in every app. */
   yes: (c) => c.yes,
   "on-yes": (c) => c.onYes,
-  "yes-edge": (c, mode) => (mode === "dark" ? "transparent" : c.foreground),
+  "yes-edge": () => "transparent",
   highlight: (c) => c.yes,
   "on-highlight": (c) => c.onYes,
 }
@@ -110,8 +110,8 @@ function standardVariables(c: Colors, mode: ClegraMode): Record<string, string> 
     "--font-mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     "--font-weight-normal": "400",
     "--font-weight-medium": "500",
-    "--font-weight-semibold": "600",
-    "--font-weight-bold": "700",
+    "--font-weight-semibold": "550",
+    "--font-weight-bold": "600",
     "--font-text-xs-size": rem(typeScale.xs.fontSize),
     "--font-text-sm-size": rem(typeScale.sm.fontSize),
     "--font-text-md-size": rem(typeScale.base.fontSize),
@@ -190,7 +190,7 @@ export type HostContextOptions = {
 
 /** HOST SIDE: the look as the fields of a standard host context (to merge into the `ui/initialize` result and to send whole on a change). */
 export function hostContextFor(options: HostContextOptions): HostContextLike {
-  const { mode, textScale = 1, locale = "it-IT", timeZone, os = "web", reducedMotion, contrast, accent } = options
+  const { mode, textScale = 1, locale = "en-GB", timeZone, os = "web", reducedMotion, contrast, accent } = options
   const all = clegraStyleVariables(mode, accent)
   const standard = Object.fromEntries(Object.entries(all).filter(([name]) => !name.startsWith(CLEGRA_STYLE_PREFIX)))
   const variables = Object.fromEntries(Object.entries(all).filter(([name]) => name.startsWith(CLEGRA_STYLE_PREFIX)))

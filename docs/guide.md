@@ -119,10 +119,10 @@ export default function Page() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ordine 1024</CardTitle>
+        <CardTitle>Order 1024</CardTitle>
       </CardHeader>
       <CardContent>
-        <Button>Salva</Button>
+        <Button>Save</Button>
       </CardContent>
     </Card>
   )
@@ -184,11 +184,9 @@ What it takes:
 - Also: `AppIconImage` (an app icon in Apple's mask), `CountBadge`, `Keys`, `ShortcutsDialog` (the list of
   shortcuts), `ShellLinkProvider` / `useShellLink`, `isCurrentPath`, `initials`, `countLabel`.
 
-When Clegra shows one of your pages, it is the same page at your own address (in a frame where your page allows
-one, a view of its own in the Mac app, else a tab), signed in by session transfer, with your own sidebar (your site's
-navigation, `SiteShell` below) and Clegra's rail beside it; your web map's pages tell Clegra's assistant what your site
-has. Clegra adds no parameter to the address: what it opens and
-how it signs the person in are `@clegra/sdk`'s documents (the web map and session transfer).
+Clegra never shows your pages inside itself: its «Apri in <app>» opens your own address in the person's browser, where
+they sign in to your site as anywhere else, with your own sidebar (your site's navigation, `SiteShell` below). Clegra
+adds no parameter to the address; which addresses it opens is `@clegra/sdk`'s web map.
 
 ### An app's own website: `SiteShell`
 
@@ -243,8 +241,7 @@ the app's own slot element (an action that shows nothing folds away).
   `start` above the main content, `end` under it.
 
 `fill` makes the page exactly the content's height, for a page whose own part scrolls inside it (a list's table in its
-box); without it the page grows and scrolls. Every switch at 768 is CSS only, so the first HTML never flashes. Inside Clegra, Clegra
-draws the app's name, the rail and the inner bar: render only the page there, without `SiteShell`.
+box); without it the page grows and scrolls. Every switch at 768 is CSS only, so the first HTML never flashes.
 
 ```tsx
 "use client"
@@ -325,12 +322,13 @@ account), light and dark:
   concentric radii (`--radius-panel` 22, `--radius-pill` 20, `--radius-card` 18, `--radius-item` 16, …).
 - The shell's measures: `--shell-gutter`, `--shell-header`, `--shell-bottom`, `--shell-column`, `--shell-rail`; every second
   sidebar's `--shell-sidebar` (320), `--shell-sidebar-band` (56), `--shell-sidebar-pad` (8), `--shell-sidebar-row`
-  (34), and every right side panel's `--shell-side-panel` (380); a field's edge where it carries the control: `--control-edge`.
+  (34), and every right side panel's `--shell-side-panel` (380); the edge that carries a control
+  (an empty checkbox or radio, a switch that is off; at least 3:1): `--control-edge`.
 - Dark mode: the `dark` class on an ancestor (`<html class="dark">`); `@custom-variant dark` is in `styles.css`.
 - Plain values for code that can't read CSS (React Native, canvas, email): `colorsFor("light" | "dark")` from
   `@clegra/ui/tokens`.
 
-Rules: use the roles, never fixed colours; one accent (it marks the «sì» and one figure to notice); light or dark and
+Rules: use the roles, never fixed colours; one accent (it marks the «yes» and one figure to notice); light or dark and
 the text size belong to the person, so a view sets neither.
 
 ### An app's accent
@@ -341,46 +339,52 @@ the app (absent: `blue`, Clegra's).
 | Name | Light fill / text | Dark fill / text |
 | --- | --- | --- |
 | `blue` (default) | `#2D4BEE` / `#2D4BEE` | `#2D4BEE` / `#8FA2FF` |
-| `indigo` | `#4F46E5` / `#4338CA` | `#5850EC` / `#A5B4FC` |
-| `purple` | `#8B2FD9` / `#7E22CE` | `#9340E0` / `#C9A6FF` |
-| `pink` | `#C81E73` / `#BE185D` | `#D42A82` / `#F9A8D4` |
-| `red` | `#D02424` / `#C81E1E` | `#E0302F` / `#FCA5A5` |
-| `orange` | `#EA580C` / `#B33E05` | `#FB8C3C` / `#FB8C3C` |
+| `indigo` | `#636DD1` / `#555DC0` | `#636DD1` / `#ACB8FE` |
+| `purple` | `#8450C8` / `#814CC4` | `#8450C8` / `#CBACFE` |
+| `pink` | `#C34A84` / `#B43C77` | `#C34A84` / `#FC9BC3` |
+| `red` | `#CD4945` / `#C03A3A` | `#CD4945` / `#FFA099` |
+| `orange` | `#C3551C` / `#B44702` | `#C3551C` / `#FEA47D` |
 | `yellow` | `#B88300` / `#875A00` | `#FACC15` / `#FACC15` |
-| `green` | `#127535` / `#15803D` | `#34C759` / `#4ADE80` |
-| `teal` | `#0F716A` / `#0F766E` | `#2DD4BF` / `#2DD4BF` |
-| `gray` | `#636363` / `#5C5C5C` | `#6B6B6B` / `#A3A3A3` |
+| `green` | `#348551` / `#227644` | `#348551` / `#94CEA4` |
+| `teal` | `#218384` / `#027476` | `#218384` / `#89CCCD` |
+| `gray` | `#75757F` / `#66666E` | `#75757F` / `#BDBDC5` |
 
-Each has a foreground (on the fill); every pair is WCAG AA (4.5:1 for text, also on the glass fill over the page's
-grounds; 3:1 for the fill as a control), checked by `src/brand/accents.test.ts`. The values live in
+Each has a foreground (on the fill): white, on one fill for light and dark, so an app's icon drawn on its accent matches
+its primary button; black for `yellow`, which can't carry white and stay yellow. Every pair is WCAG AA (4.5:1 for text;
+3:1 for the fill as a control), checked by `src/brand/accents.test.ts`. The values live in
 `src/brand/accents.ts`; `src/brand/accents.css` is generated from them (`npm run accents`).
 
 `data-app-accent="<name>"` on an element (or `<AppAccent accent>` from `@clegra/ui/clegra/app-accent`, or
 `<SiteShell accent>`, which marks the whole site) sets
 `--app-accent`, `--app-accent-foreground` and `--app-accent-text` (Tailwind: `bg-app-accent`, `text-app-accent-text`…)
 and points the roles of the app's own controls at them: `--primary` and `--primary-foreground` (primary buttons,
-switches, progress, checked boxes, every selected state), `--link` and `--ring` (links, the focus ring) and
+switches, progress, checked boxes), `--link` and `--ring` (links, the focus ring) and
 `--sidebar-active`. Outside every app's area these are Clegra's blue; Clegra's chrome (the rail, the account menu, the Faccina,
 the assistant) never takes an app's accent, and `--destructive`, `--success`, `--warning` never change.
 
 ### The glass fill and the selected state
 
-Every solid coloured thing is one recipe, `.glass-fill` (in `styles.css`): the colour at 90% with the chrome's blur
-behind it, a light inner edge and top highlight, the pills' shadow, the colour's foreground; solid with «Reduce
-transparency». The colour is `--glass-fill` (default `--primary`, so the app's accent in its area) with
-`--glass-fill-foreground`; `.glass-fill-neutral` is the neutral form. The primary `Button` and the solid `Badge`
-(their default variant), the tinted `HeaderPill`, `.btn-yes` on a `Button` (in the «sì» colour) and the `Bubble`'s
-`default` (`muted`: neutral) are glass fills; bubbles have corners of `--radius-bubble` (a capsule on one line).
+Colour is for the action that decides; what is chosen and what is said are neutral. Every solid coloured thing is one
+recipe, `.glass-fill` (in `styles.css`): one opaque colour, the same on every ground (so it equals the app's icon, drawn on
+the same accent), and its foreground, with no edge and no shadow. The colour is `--glass-fill` (default `--primary`, so the
+app's accent in its area) with `--glass-fill-foreground`. The primary `Button` and the solid `Badge` (their default
+variant), the tinted `HeaderPill` and `.btn-yes` on a `Button` (Clegra's blue in every app) are glass fills.
+`.glass-fill-neutral` is the neutral form, a message's bubble: `--bubble` with the page's text; `Bubble`'s `default` and
+`muted` both take it, with corners of `--radius-bubble` (a capsule on one line).
 
 The selected state has two tiers. A selected **control** (a set `PillItem`, the chosen `SegmentedControl` segment, the active
-`TabsTrigger`, a pressed `Toggle` or `ToggleGroupItem`, the open rail tile, a chosen chip) is the glass fill, never a
-faded tint; anything else of the kind adds the class `selected` while it is chosen. Inside it the text roles
-(`--foreground`, `--muted-foreground`, `--link`…) are the fill's foreground, so its words and icons stay readable;
+`TabsTrigger`, a pressed `Toggle` or `ToggleGroupItem`, a chosen chip) is one solid grey, `--selected` with
+`--on-selected`, never the accent; anything else of the kind adds the class `selected` while it is chosen. Inside it the
+text roles (`--foreground`, `--muted-foreground`, `--link`…) are `--on-selected`, so its words and icons stay readable;
 an `Avatar`, an `AvatarGroupCount` or a `Badge` inside keeps its own colours. A selected **row** (the open row of a
-list, the sidebar's active entry, an active `NavLink`, a sub-nav's open page, a table's checked row) is a subtle
-neutral highlight instead: `--fill-strong` with the words in their usual colours; anything else of the kind adds the
+list, the sidebar's active entry, an active `NavLink`, a sub-nav's open page, a table's checked row) is a lighter
+fill: `--fill-strong` with the words in their usual colours; anything else of the kind adds the
 class `selected-row`. Both are written outside Tailwind's layers, so a hover or ground a component sets for its other
 states never paints over them.
+
+Two shadows, under Tailwind's names: `shadow-xs` to `shadow-md` barely lift what sits on the page, `shadow-lg` and up are
+the soft one of what opens over it. `font-semibold` is 550 and `font-bold` 600; Lucide's icons have a line of
+`--icon-stroke` (1.6) unless they are given their own `strokeWidth`.
 shadcn's components are not restyled: they read the roles.
 
 ### A view in a frame
@@ -398,7 +402,7 @@ import "@clegra/ui/prebuilt.css"
 
 function View() {
   const host = useClegraHost()
-  return <Button onClick={() => host.request("tools/call", { name: "order_refresh", arguments: {} })}>Aggiorna</Button>
+  return <Button onClick={() => host.request("tools/call", { name: "order_refresh", arguments: {} })}>Refresh</Button>
 }
 
 createRoot(document.getElementById("root")!).render(
